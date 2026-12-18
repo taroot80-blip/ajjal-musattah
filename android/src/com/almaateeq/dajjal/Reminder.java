@@ -62,7 +62,8 @@ public class Reminder extends BroadcastReceiver {
         Intent open = new Intent(c, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         PendingIntent pi = PendingIntent.getActivity(c, 1, open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(c, CH) : new Notification.Builder(c);
-        b.setSmallIcon(R.drawable.ic_notify).setContentTitle(TITLE).setContentText(text)
+        int icon = c.getResources().getIdentifier("ic_notify", "drawable", c.getPackageName());
+        b.setSmallIcon(icon != 0 ? icon : android.R.drawable.ic_dialog_info).setContentTitle(TITLE).setContentText(text)
                 .setStyle(new Notification.BigTextStyle().bigText(text)).setColor(0xFFF2B632)
                 .setContentIntent(pi).setAutoCancel(true);
         NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);

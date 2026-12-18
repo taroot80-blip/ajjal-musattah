@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """بناء «الدجال المسطّح» (AAB للمتجر + APK للتجربة) دون Android SDK كامل.
-TOOLS: فيه bundletool.jar وandroid.jar وd8.jar وaapt/package/bin/x64/linux/aapt2
+TOOLS: فيه bundletool.jar وandroid.jar وdx.jar (من حزمة npm aapt) وaapt/package/bin/x64/linux/aapt2
 KEYS: مفتاح الرفع، يُنشأ أول مرة ولا يُرفع إلى المستودع أبدًا.
 الاستعمال: TOOLS=... KEYS=... OUT=... VERSION_CODE=1 VERSION_NAME=1.0.0 python3 android/build_android.py
 """
@@ -10,10 +10,10 @@ HERE=pathlib.Path(__file__).resolve().parent; REPO=HERE.parent
 T=pathlib.Path(os.environ['TOOLS']); KEYS=pathlib.Path(os.environ['KEYS']); KEYS.mkdir(parents=True,exist_ok=True)
 OUT=pathlib.Path(os.environ['OUT']); OUT.mkdir(parents=True,exist_ok=True); B=OUT/'build'
 AAPT2=str(T/'aapt/package/bin/x64/linux/aapt2'); JAR=str(T/'android.jar'); BT=['java','-jar',str(T/'bundletool.jar')]
-D8=str(T/'d8.jar')
+DX=str(T/'dx.jar')
 PKG='com.almaateeq.dajjal'; VC=int(os.environ.get('VERSION_CODE',1)); VN=os.environ.get('VERSION_NAME','1.0.0')
 MIN_SDK,TARGET_SDK=24,36; NAME='الدجال المسطّح'
-WEB=['index.html','fonts']
+WEB=['index.html','privacy.html','fonts']
 def run(c,**k):
     r=subprocess.run([str(x) for x in c],capture_output=True,text=True,**k)
     if r.returncode: print('FAILED',' '.join(map(str,c)),r.stdout[-3000:],r.stderr[-3000:]); sys.exit(1)
@@ -54,11 +54,14 @@ run([AAPT2,'compile','--dir',B/'res','-o',B/'compiled.zip'])
 run([AAPT2,'link','--proto-format','-o',B/'linked.zip','-I',JAR,'--manifest',m,'--min-sdk-version',MIN_SDK,'--target-sdk-version',TARGET_SDK,'--version-code',VC,'--version-name',VN,'--auto-add-overlay',B/'compiled.zip'])
 srcs=[str(p) for p in (HERE/'src').rglob('*.java')]
 run(['javac','-nowarn','-source','8','-target','8','-bootclasspath',JAR,'-encoding','UTF-8','-d',B/'classes']+srcs)
+# dx 1.11 يقرأ صيغة الأصناف حتى Java 7 (51)، والكود لا يستعمل شيئًا من مزايا Java 8، فيُنزَل رقم الصيغة
+for cf in (B/'classes').rglob('*.class'):
+    b=bytearray(cf.read_bytes()); assert b[:4]==b'\xca\xfe\xba\xbe' and b[7]==52; b[6:8]=b'\x00\x33'; cf.write_bytes(bytes(b))
 run(['jar','cf',B/'classes.jar','-C',B/'classes','.'])
-run(['java','-cp',D8,'com.android.tools.r8.D8','--release','--min-api',MIN_SDK,'--lib',JAR,'--output',B/'module/dex',B/'classes.jar'])
+run(['java','-cp',DX,'com.android.dx.command.Main','--dex','--output='+str(B/'module/dex/classes.dex'),B/'classes.jar'])
 www=B/'module/assets/www'
 for n in WEB:
-    s=REPO/n
+    s=REPO/'www'/n
     if s.is_dir(): shutil.copytree(s,www/n)
     else: shutil.copy(s,www/n)
 with zipfile.ZipFile(B/'linked.zip') as z:
