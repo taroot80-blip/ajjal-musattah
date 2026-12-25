@@ -1,0 +1,76 @@
+yes: standard output: Broken pipe
+* daemon not running; starting now at tcp:5037
+* daemon started successfully
+المحاكي جاهز
+Performing Streamed Install
+Success
+Starting: Intent { cmp=com.almaateeq.dajjal.preview/com.almaateeq.dajjal.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.almaateeq.dajjal.preview/com.almaateeq.dajjal.MainActivity
+TotalTime: 3570
+WaitTime: 3624
+Complete
+shot 1-intro
+js: undefined
+js: undefined
+shot 2-chat
+js: undefined
+shot 3-home-banner
+js: undefined
+shot 4-narrations-no-ad
+js: undefined
+shot 5-day
+js: true
+Night mode: yes
+js: true,dark
+Night mode: no
+js: 1
+    NotificationRecord(0x03dd1c4f: pkg=com.almaateeq.dajjal.preview user=UserHandle{0} id=7 tag=null importance=3 key=0|com.almaateeq.dajjal.preview|7|null|10192: Notification(channel=tease shortcut=null contentView=null vibrate=null sound=null defaults=0x0 flags=0x10 color=0xfff2b632 vis=PRIVATE))
+js: undefined
+js: quiz done
+js: 1
+shot 6-after-quiz-ad
+    topResumedActivity=ActivityRecord{820c2c9 u0 com.almaateeq.dajjal.preview/com.google.android.gms.ads.AdActivity t8}
+  ResumedActivity: ActivityRecord{820c2c9 u0 com.almaateeq.dajjal.preview/com.google.android.gms.ads.AdActivity t8}
+Starting: Intent { cmp=com.almaateeq.dajjal.preview/com.almaateeq.dajjal.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.almaateeq.dajjal.preview/com.almaateeq.dajjal.MainActivity
+TotalTime: 3269
+WaitTime: 3295
+Complete
+shot 7-second-open
+js: 1
+shot 8-intro-en
+لا أعطال
+12-25 05:34:47.527  2719  2719 I PlayCore: UID: [10192]  PID: [2719] AppUpdateListenerRegistry : registerListener
+12-25 05:34:47.528  2719  2719 I PlayCore: UID: [10192]  PID: [2719] AppUpdateService : requestUpdateInfo(com.almaateeq.dajjal.preview)
+12-25 05:34:47.531  2719  3100 I PlayCore: UID: [10192]  PID: [2719] AppUpdateService : Initiate binding to the service.
+12-25 05:34:47.534  2719  3100 I PlayCore: UID: [10192]  PID: [2719] AppUpdateService : Failed to bind to the service.
+12-25 05:34:47.577  2719  2719 I PlayCore: UID: [10192]  PID: [2719] AppUpdateService : requestUpdateInfo(com.almaateeq.dajjal.preview)
+12-25 05:34:47.578  2719  3100 I PlayCore: UID: [10192]  PID: [2719] AppUpdateService : Already connected to the service.
+12-25 05:34:47.578  2719  3100 I PlayCore: UID: [10192]  PID: [2719] AppUpdateService : Initiate binding to the service.
+12-25 05:34:47.578  2719  3100 I PlayCore: UID: [10192]  PID: [2719] AppUpdateService : Failed to bind to the service.
+12-25 05:34:58.846  1520  3339 I Ads     : Parental control value is stale. Refreshing.
+12-25 05:34:58.846  1520  3339 W Ads     : Play store is not installed or the service for parental controls is not available.
+12-25 05:34:58.847  1520  3339 I Ads     : Initialized AdMob in container 23.18.18 (190800-535401451)
+12-25 05:35:15.896  1520  4715 I Ads     : Initialized AdMob in container 23.18.18 (190800-535401451)
+12-25 05:35:25.881  2719  2719 I Ads     : JS: The jsLoaded GMSG has been sent (https://googleads.g.doubleclick.net/mads/static/sdk/native/sdk-core-v40.html:1123)
+12-25 05:35:25.881  2719  2719 I chromium: [INFO:CONSOLE(1123)] "The jsLoaded GMSG has been sent", source: https://googleads.g.doubleclick.net/mads/static/sdk/native/sdk-core-v40.html (1123)
+12-25 05:35:28.276  2719  5030 I Ads     : This request is sent from a test device.
+12-25 05:35:28.360  2719  5019 W Ads     : Invoke Firebase method getInstance error.
+12-25 05:35:28.362  2719  5019 W Ads     : The Google Mobile Ads SDK will not integrate with Firebase. Admob/Firebase integration requires the latest Firebase SDK jar, but Firebase SDK is either missing or out of date
+12-25 05:35:31.994  2719  2719 I Ads     : JS: The jsLoaded GMSG has been sent (https://googleads.g.doubleclick.net/mads/static/mad/sdk/native/production/sdk-core-v40-impl.js?n=true&lv=sdk_20190107_RC02:1116)
+12-25 05:35:31.996  2719  2719 I chromium: [INFO:CONSOLE(1116)] "The jsLoaded GMSG has been sent", source: https://googleads.g.doubleclick.net/mads/static/mad/sdk/native/production/sdk-core-v40-impl.js?n=true&lv=sdk_20190107_RC02 (1116)
+12-25 05:35:33.202  2719  2719 I Ads     : Received log message: <Google:HTML> You are currently using version 252130000.252130000.0 of the SDK, which is out of date. Please consider updating your SDK to the most recent SDK version to get the latest features and bug fixes. The latest SDK can be installed from https://goo.gle/android-install-instructions. More information about the SDK deprecation schedule is available at https://developers.google.com/admob/android/deprecation.
+12-25 05:35:33.214  2719  4853 I Ads     : SDK version: afma-sdk-a-v252130000.252130000.0
+12-25 05:35:33.215  2719  4853 I Ads     : HTTP timeout: 60000 milliseconds.
+12-25 05:35:34.868  2719  5030 I Ads     : This request is sent from a test device.
+12-25 05:35:37.575  2719  2719 I Ads     : JS: The jsLoaded GMSG has been sent (https://googleads.g.doubleclick.net/mads/static/sdk/native/sdk-core-v40.html:1123)
+12-25 05:35:37.576  2719  2719 I chromium: [INFO:CONSOLE(1123)] "The jsLoaded GMSG has been sent", source: https://googleads.g.doubleclick.net/mads/static/sdk/native/sdk-core-v40.html (1123)
+12-25 05:35:37.581  2719  5016 I Ads     : SDK version: afma-sdk-a-v252130000.252130000.0
+12-25 05:35:37.581  2719  5016 I Ads     : HTTP timeout: 60000 milliseconds.
+12-25 05:36:00.932  1577  1672 I PlayCore: UID: [10143]  PID: [1577] SplitInstallService : deferredInstall([tenoranimation_feature_split])
+12-25 05:36:01.006  1577  5417 I PlayCore: UID: [10143]  PID: [1577] SplitInstallService : Initiate binding to the service.
+12-25 05:36:01.007  1577  5417 I PlayCore: UID: [10143]  PID: [1577] SplitInstallService : Failed to bind to the service.
