@@ -79,6 +79,10 @@ jobs:
           KEY=$(KP="$KS_PASS" keytool -list -v -keystore "$KS_FILE" -storepass:env KP -alias "$KS_ALIAS" | grep -m1 'SHA256:' | awk '{print $2}')
           [ "$FILE" = "$KEY" ] || { echo "::error::ملف Play موقّع بمفتاح آخر"; exit 1; }
           echo "ملف Play موقّع بمفتاح الرفع: $FILE"
+          # الأذونات وأرقام الإعلانات داخل ملف Play نفسه
+          for w in com.google.android.gms.permission.AD_ID "$(sed -n 's/^admobAppId=//p' android/gradle.properties)"; do unzip -p "$AAB" base/manifest/AndroidManifest.xml | grep -aqF "$w" || { echo "::error::ناقص في ملف Play: $w"; exit 1; }; done
+          for w in admobBanner admobInterstitial; do V=$(sed -n "s/^$w=//p" android/gradle.properties); unzip -p "$AAB" 'base/dex/*.dex' | grep -aqF "$V" || { echo "::error::ناقص في الكود: $w"; exit 1; }; done
+          echo "أرقام AdMob وإذن AD_ID موجودة في ملف Play"
       - uses: actions/upload-artifact@v4
         with: { name: dajjal, path: out/, retention-days: 5 }
       - name: نشر نسخة المعاينة للتنزيل المباشر
