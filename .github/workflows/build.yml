@@ -92,3 +92,12 @@ jobs:
           gh release delete preview --yes --cleanup-tag 2>/dev/null || true
           gh release create preview out/*-preview.apk --prerelease --target "$GITHUB_SHA" --title "الدجال المسطّح — لمجرد المعاينة" \
             --notes "نسخة للتجربة على الهاتف بجانب نسخة المتجر، بإعلانات Google التجريبية. لا تصلح لـ Google Play."
+      - name: حفظ ملف Play في مسودة إصدار (لا يراها إلا صاحب المستودع)
+        if: env.SIGNED == '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VN=$(sed -n "s/.*versionName '\(.*\)'.*/\1/p" android/app/build.gradle)
+          sha256sum out/*-play.aab
+          gh release delete "play-$VN" --yes 2>/dev/null || true
+          gh release create "play-$VN" out/*-play.aab out/*-mapping.txt --draft --target "$GITHUB_SHA" --title "ملف Google Play $VN" --notes "موقّع بمفتاح الرفع."
