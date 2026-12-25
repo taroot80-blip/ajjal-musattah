@@ -308,6 +308,7 @@ a{color:var(--gold)} a.chip{display:inline-flex;align-items:center;text-decorati
 html[lang=en] .arx,html[lang=en] p[lang=ar],html[lang=en] ul[lang=ar],html[lang=en] .pair [lang=ar]{display:block;font-family:"Amiri",serif;font-size:1.08em;line-height:1.95}
 html[lang=en] .lament[lang=ar]{text-align:center}
 html[lang=en] .src span[lang=ar]{font-family:"Amiri",serif;font-size:14px}
+.ayah{font-family:"Amiri",serif;font-size:1.14em;line-height:1.9}
 #thm svg{color:var(--gold)}
 @media (max-width:345px){.logo{font-size:14px}.acts{gap:4px}.top{gap:8px}}
 
@@ -440,6 +441,8 @@ const EN_ON = pref('lang','ar')==='en' && !!window.EN;
 const T=(ar,en)=>EN_ON?en:ar;
 const ROOT=document.documentElement;
 ROOT.setAttribute('dir',T('rtl','ltr')); ROOT.setAttribute('lang',T('ar','en'));
+/* الآيات بخط أميري داخل قوسيها المزخرفين */
+const ay=s=>s.replace(/﴿[^﴾]*﴾/g,m=>`<span class="ayah" lang="ar" dir="rtl">${m}</span>`);
 const nat=(m,...a)=>{ try{ if(window.NativeApp&&NativeApp[m]) return NativeApp[m](...a); }catch(e){} };
 let THEME=pref('theme','auto');
 /* التلقائي: ليلي إن كان الهاتف في الوضع الليلي أو كان الوقت بين السادسة مساءً والسادسة صباحًا */
@@ -949,12 +952,12 @@ function notifHTML(r,label){
   const tone=TONES[SEC_TONE[r[0]]];
   return `<div class="nhead"><svg class="tiny icon-svg" viewBox="0 0 120 120">${iconMarkup('n'+Math.random().toString(36).slice(2,7))}</svg><b>${T('الدجال المسطّح','The Flat Dajjal')}</b><span>• ${label}</span>
     <span class="tag" style="color:${tone}">${SEC_NAME[r[0]]}</span></div>
-    <p class="nbody"><span class="me">${T('أنا هاتفك.','I am your phone.')}</span> ${T('أعلم أنهم قد أوصوك بتقوى الله، وقد أوصوك بإبعادي عنك.','I know they have counselled you to fear God, and counselled you to keep me away from you.')} ${r[1]}</p>`;
+    <p class="nbody"><span class="me">${T('أنا هاتفك.','I am your phone.')}</span> ${T('أعلم أنهم قد أوصوك بتقوى الله، وقد أوصوك بإبعادي عنك.','I know they have counselled you to fear God, and counselled you to keep me away from you.')} ${ay(r[1])}</p>`;
 }
 const iblisFor=day=>IBLIS_DAILY[((day%IBLIS_DAILY.length)+IBLIS_DAILY.length)%IBLIS_DAILY.length];
 function iblisHTML(m,label){
   return `<div class="nhead"><svg class="tiny icon-svg" viewBox="0 0 120 120">${iconMarkup('i'+Math.random().toString(36).slice(2,7))}</svg><b>${T('شات إبليس','Iblis chat')}</b><span>• ${label}</span><span class="tag" style="color:${TONES.ember}">${T('خطط اليوم','Today’s plans')}</span></div>
-   <div class="ib-row"><div class="bub ib">${m[0]}</div></div><p class="fix" style="margin-top:8px"><b>${T('النجاة:','The way out:')}</b> ${m[1]}</p>`;
+   <div class="ib-row"><div class="bub ib">${ay(m[0])}</div></div><p class="fix" style="margin-top:8px"><b>${T('النجاة:','The way out:')}</b> ${ay(m[1])}</p>`;
 }
 function renderToday(){
   const el=document.getElementById('todayNotif');
@@ -1008,7 +1011,7 @@ function blockHTML(b,i){
   if(b.fruit) inner+=`<div class="fruit"><b>${T('الثمرة:','The lesson:')}</b> ${b.fruit}</div>`;
   if(b.fix) inner+=`<div class="fix"><b>${T('النجاة:','The way out:')}</b> ${b.fix}</div>`;
   if(b.src) inner+=`<div class="src">${srcHTML()}${b.fix||b.noRev?'':`<span class="rev">${T('ملخّص — يُراجَع النص في المصدر','Summary, check the text in its source')}</span>`}</div>`;
-  return `<section class="blk" id="b-${i}" style="--i:${i}"><h4>${b.h}</h4>${inner}</section>`;
+  return `<section class="blk" id="b-${i}" style="--i:${i}"><h4>${b.h}</h4>${ay(inner)}</section>`;
 }
 function backBtn(){ return `<div class="top" style="padding-top:12px"><button class="btn ghost back" data-back>‹ ${T('أبوابي','My doors')}</button></div>`; }
 function heroSweep(h,n){
@@ -1026,7 +1029,7 @@ function renderDoor(id){
   v.style.setProperty('--tone',TONES[d.tone]);
   setTimeout(()=>{const h=v.querySelector('.himg'); if(h&&h.querySelector('.sk2')) heroSweep(h,0);},500);
   v.innerHTML = backBtn() + `<div class="reader-hero${d.img?' withimg':''}">${d.img?`<div class="himg"><img src="${d.img}" alt="${T('وجه نصفه بشري ونصفه آلة','A face, half human and half machine')}">${d.img2?`<img class="sk2" src="${d.img2}" alt="">`:''}<div class="ruler v hr"></div><div class="rflash"></div></div>`:''}<div class="htxt"><div class="ic"><svg viewBox="0 0 24 24">${IC[id]}</svg></div><h1>${d.title}</h1><p class="voice">${T('«','“')}${d.voice}${T('»','”')}</p></div></div>${d.hasAr?'<p class="arnote">Verses and narrations are kept in their Arabic text, with their sources.</p>':''}
-   <div class="blocks">${d.blocks.map(blockHTML).join('')}</div>${d.note?`<div class="note">${d.note}</div>`:''}`;
+   <div class="blocks">${d.blocks.map(blockHTML).join('')}</div>${d.note?`<div class="note">${ay(d.note)}</div>`:''}`;
   watchEnd(id);
 }
 /* قراءة باب إلى آخره لحظة نجاح: تُحسب مرة لكل باب في اليوم، وبعد 20 ثانية قراءة على الأقل */
@@ -1114,7 +1117,7 @@ function renderSettings(){
     <div class="nfoot"><button class="chip" id="fc">${store.get('face',null)?T('غيّر الصورة','Change the picture'):T('ضع صورة الوجه','Add a face picture')}</button>${store.get('face',null)?`<button class="chip" id="fcx">${T('عُد إلى الوجه المرسوم','Back to the drawn face')}</button>`:''}</div>
   </div>
   <div class="panel"><h3>${T('تذكيرات الأسبوع','This week’s reminders')}</h3>
-    <div class="week">${days.map(x=>`<div class="wd${x.k?'':' today'}"><b>${x.k?new Intl.DateTimeFormat(T('ar','en-GB'),{weekday:'long'}).format(x.d):T('اليوم','Today')}</b><span class="t">${x.r[1]}</span></div>`).join('')}</div>
+    <div class="week">${days.map(x=>`<div class="wd${x.k?'':' today'}"><b>${x.k?new Intl.DateTimeFormat(T('ar','en-GB'),{weekday:'long'}).format(x.d):T('اليوم','Today')}</b><span class="t">${ay(x.r[1])}</span></div>`).join('')}</div>
     <p class="hint">${window.NativeApp?T('يصلك الإشعار على شاشة القفل في موعده كل يوم.','The alert reaches your lock screen on time every day.'):T('الإشعار الحقيقي على شاشة القفل يعمل في نسخة أندرويد المثبّتة، وهذه المعاينة تُريك جدوله.','The real lock-screen alert works in the installed Android app. This preview shows its schedule.')}</p>
   </div>
   <div class="panel"><h3>${T('رأيك ومشاركتك','Your view and sharing')}</h3>
@@ -1200,12 +1203,12 @@ function phoneSeed(){ const r=reminderFor(dayNo); return [{who:'ib',t:T('أنا 
 function pickChat(){ if(!CHATS[MODE]||CHATS[MODE].day!==dayNo) CHATS[MODE]={day:dayNo,msgs:MODE==='phone'?phoneSeed():chatSeed()}; CHAT=CHATS[MODE]; }
 const saveChat=()=>{CHAT.msgs=CHAT.msgs.slice(-40); store.set((MODE==='phone'?'talk':'chat')+CK,CHAT);};
 const LINKABLE=()=>[...DOORS.map(d=>[d.id,d.title]),['scale',T('الميزان','The scale')],['chat',T('شات إبليس','Iblis chat')],['settings',T('التذكير اليومي','Daily reminder')],['home',T('كل الأبواب','All doors')]];
-function linkify(t){ const L=Object.fromEntries(LINKABLE()); return esc(t).replace(/\[\s*([a-z]+)(?:\s*:\s*(\d+))?\s*\]/g,(m,id,n)=>{ if(!L[id]) return ''; const d=DOORS.find(x=>x.id===id), bh=(n!=null&&d&&d.blocks[n]&&d.blocks[n].h)||''; return `<button class="chip door-link" data-go="${id}"${bh?` data-b="${n}"`:''}>${bh?bh+' · ':''}${L[id]} ›</button>`; }); }
+function linkify(t){ const L=Object.fromEntries(LINKABLE()); return ay(esc(t)).replace(/\[\s*([a-z]+)(?:\s*:\s*(\d+))?\s*\]/g,(m,id,n)=>{ if(!L[id]) return ''; const d=DOORS.find(x=>x.id===id), bh=(n!=null&&d&&d.blocks[n]&&d.blocks[n].h)||''; return `<button class="chip door-link" data-go="${id}"${bh?` data-b="${n}"`:''}>${bh?bh+' · ':''}${L[id]} ›</button>`; }); }
 let sampleP=null; const getSample=()=>sampleP||(sampleP=(window.claude?.use?window.claude.use('sample'):Promise.resolve(null)).catch(()=>null));
 const esc=t=>t.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 function msgHTML(m){
   if(m.who==='me') return `<div class="me-row"><div class="bub me">${esc(m.t)}</div></div>`;
-  return `<div class="ib-row"><svg class="av icon-svg" viewBox="0 0 120 120">${iconMarkup('c'+Math.random().toString(36).slice(2,7))}</svg><div><div class="bub ib${MODE==='phone'?' ph':''}">${linkify(m.t)}</div>${m.fix?`<div class="fix"><b>${T('النجاة:','The way out:')}</b> ${esc(m.fix)}</div>`:''}</div></div>`;
+  return `<div class="ib-row"><svg class="av icon-svg" viewBox="0 0 120 120">${iconMarkup('c'+Math.random().toString(36).slice(2,7))}</svg><div><div class="bub ib${MODE==='phone'?' ph':''}">${linkify(m.t)}</div>${m.fix?`<div class="fix"><b>${T('النجاة:','The way out:')}</b> ${ay(esc(m.fix))}</div>`:''}</div></div>`;
 }
 const CHIPS_I=T(['ما خططك لي هذا اليوم؟','من الذي غلبك؟','ماذا قال المعصومون عنك؟','كيف تخدعني بالهاتف؟','كيف أنجو منك؟'],
  ['What are your plans for me today?','Who defeated you?','What did the Infallibles say about you?','How do you fool me with the phone?','How do I escape you?']);
