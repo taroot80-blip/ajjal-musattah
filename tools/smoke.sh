@@ -18,15 +18,15 @@ fwd(){ sleep 1; adb forward tcp:9222 "localabstract:webview_devtools_remote_$(ad
 adb logcat -c
 adb shell am start -W -n $ACT; sleep 11; fwd; adb logcat -d > shots/logcat-start.txt; shot 1-intro
 js "document.getElementById('silent').click()"; sleep 8
-js "document.querySelector('#intro > button:last-of-type').click()"; sleep 3; shot 2-chat; adb logcat -d | grep -q "Unable to\|Uncaught" && adb logcat -d | grep "Uncaught" | head -3
+js "document.querySelector('#intro > button:last-of-type').click()"; sleep 12; shot 2-chat; adb logcat -d | grep -q "Unable to\|Uncaught" && adb logcat -d | grep "Uncaught" | head -3
 js "go('home')"; sleep 14; shot 3-home-banner
-js "go('window')"; sleep 2; shot 4-narrations-no-ad
-js "pickTheme('light');go('ai')"; sleep 3; shot 5-day
+js "go('window')"; sleep 12; shot 4-narrations-no-ad
+js "pickTheme('light');go('ai')"; sleep 12; shot 5-day
 js "pickTheme('auto');isNight()"; adb shell cmd uimode night yes; sleep 3; js "[isNight(),document.documentElement.dataset.theme].join()"; adb shell cmd uimode night no
 js "pickTheme('light');testN=NativeApp.testNotify('تجربة الإشعار');1"; sleep 1; adb shell dumpsys notification --noredact | grep -A12 "pkg=$PKG" | grep -E "android.title|android.text|channel=" | head -4
 js "go('scale')"; sleep 1
 js "for(let i=0;i<8;i++){document.querySelector('[data-a=d]').click();document.querySelector('#nx').click()};document.querySelector('#again')?'quiz done':'no'"
-js "go('home');1"; sleep 5; shot 6-after-quiz-ad
+js "go('home');1"; sleep 10; shot 6-after-quiz-ad
 adb shell dumpsys activity activities | grep -E "ResumedActivity" | head -2
 adb shell am force-stop $PKG; adb shell am start -W -n $ACT; sleep 9; shot 7-second-open; fwd
 js "switchLang(false);1"; sleep 9; shot 8-intro-en

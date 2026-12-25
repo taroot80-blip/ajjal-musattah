@@ -1026,7 +1026,7 @@ function heroSweep(h,n){
   sk.animate([{clipPath:D.clip[0]},{clipPath:D.clip[1]}],{duration:dur,easing:e,fill:'forwards'});
   ru.animate(D.pos,{duration:dur,easing:e,fill:'forwards'});
   setTimeout(()=>{ if(!h.isConnected) return; const f=h.querySelector('.rflash'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go'); if(AC&&S.sound) heartbeat();
-    setTimeout(()=>{ if(!h.isConnected) return; sk.animate([{clipPath:D.clip[0]}],{duration:1,fill:'forwards'}); h.animate([{transform:'translate(3px,-2px)',filter:'hue-rotate(60deg)'},{transform:'none',filter:'none'}],{duration:260}); setTimeout(()=>heroSweep(h,n+1),800); },1700);
+    setTimeout(()=>{ if(!h.isConnected) return; sk.animate([{clipPath:D.clip[0]},{clipPath:D.clip[0]}],{duration:1,fill:'forwards'}); h.animate([{transform:'translate(3px,-2px)',filter:'hue-rotate(60deg)'},{transform:'none',filter:'none'}],{duration:260}); setTimeout(()=>heroSweep(h,n+1),800); },1700);
   },dur);
 }
 function renderDoor(id){
