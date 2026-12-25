@@ -32,6 +32,8 @@ jobs:
               ALIAS=$(printf '%s\n' "$OUT" | grep -iE 'PrivateKeyEntry' | head -1 | cut -d, -f1); KS_PASS="$P"; break
             done
             [ "$(printf '%s' "$KS_PASSWORD" | tr -s '[:space:]' '\n' | grep -c .)" -gt 1 ] && echo "::warning::في خانة KS_PASSWORD أكثر من نص واحد"
+            # البصمة علنية، وتُقرأ بلا كلمة سر، فنعرف هل الملف هو المفتاح الصحيح
+            echo | LC_ALL=C keytool -J-Duser.language=en -list -keystore "$KS" 2>/dev/null | grep -aE "Entry|fingerprint" || true
             [ -n "$ALIAS" ] || { echo "::error::كلمة السر في KS_PASSWORD لا تفتح المفتاح: $ERR"; exit 1; }
             { echo "KS_FILE=$KS"; echo "KS_ALIAS=$ALIAS"; echo "SIGNED=1"; echo "KS_PASS=$KS_PASS"; } >> "$GITHUB_ENV"
             KP="$KS_PASS" keytool -list -v -keystore "$KS" -storepass:env KP -alias "$ALIAS" | grep -E 'SHA1:|SHA256:' | head -2
