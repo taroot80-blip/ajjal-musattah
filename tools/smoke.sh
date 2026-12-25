@@ -3,19 +3,20 @@
 set -u
 APK="$1"; PKG=com.almaateeq.dajjal.preview; ACT=$PKG/com.almaateeq.dajjal.MainActivity; mkdir -p shots
 export ANDROID_AVD_HOME="$HOME/.android/avd"; mkdir -p "$ANDROID_AVD_HOME"
-IMG="system-images;android-35;google_apis;x86_64"; B="$ANDROID_HOME/cmdline-tools/latest/bin"
+IMG="system-images;android-${API:-34};google_apis;x86_64"; B="$ANDROID_HOME/cmdline-tools/latest/bin"
 yes | "$B/sdkmanager" "$IMG" emulator platform-tools >/dev/null
 echo no | "$B/avdmanager" create avd -n t -k "$IMG" -d pixel_6 --force >/dev/null
 export PATH="$ANDROID_HOME/platform-tools:$PATH"
-"$ANDROID_HOME/emulator/emulator" -avd t -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-snapshot > shots/emulator.txt 2>&1 &
+"$ANDROID_HOME/emulator/emulator" -avd t -no-window -no-audio -no-boot-anim -gpu "${GPU:-swiftshader_indirect}" -memory 4096 -cores 3 -no-snapshot > shots/emulator.txt 2>&1 &
 timeout 240 adb wait-for-device shell 'while [ -z "$(getprop sys.boot_completed)" ]; do sleep 2; done' || { tail -20 shots/emulator.txt; exit 1; }
 echo "المحاكي جاهز"; adb install -r "$APK" || exit 1
 adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS
 shot(){ timeout 20 adb exec-out screencap -p > "shots/$1.png"; echo "shot $1"; }
-js(){ timeout 15 node tools/cdp.mjs "$1"; }
+alive(){ adb get-state >/dev/null 2>&1 || { echo "توقف المحاكي نفسه"; tail -5 shots/emulator.txt; exit 1; }; }
+js(){ alive; timeout 15 node tools/cdp.mjs "$1"; }
 fwd(){ sleep 1; adb forward tcp:9222 "localabstract:webview_devtools_remote_$(adb shell pidof $PKG)" >/dev/null; }
 adb logcat -c
-adb shell am start -W -n $ACT; sleep 11; fwd; shot 1-intro
+adb shell am start -W -n $ACT; sleep 11; fwd; adb logcat -d > shots/logcat-start.txt; shot 1-intro
 js "document.getElementById('silent').click()"; sleep 8
 js "document.querySelector('#intro > button:last-of-type').click()"; sleep 3; shot 2-chat
 js "go('home')"; sleep 14; shot 3-home-banner
