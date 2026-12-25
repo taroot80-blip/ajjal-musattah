@@ -20,10 +20,21 @@ jobs:
           if [ -n "$KS_B64" ] && [ -n "$KS_PASSWORD" ]; then
             KS="$RUNNER_TEMP/dajjal-upload.jks"
             printf '%s' "$KS_B64" | tr -d '[:space:]' | base64 -d > "$KS" 2>/dev/null || { echo "::error::KS_B64 ليس نص المفتاح كاملًا؛ انسخه من جديد والصقه وحده"; exit 1; }
-            ALIAS=$(keytool -list -keystore "$KS" -storepass "$KS_PASSWORD" 2>/dev/null | grep -iE 'PrivateKeyEntry' | head -1 | cut -d, -f1)
-            [ -n "$ALIAS" ] || { echo "::error::كلمة السر في KS_PASSWORD لا تفتح المفتاح"; exit 1; }
-            { echo "KS_FILE=$KS"; echo "KS_ALIAS=$ALIAS"; echo "SIGNED=1"; } >> "$GITHUB_ENV"
-            keytool -list -v -keystore "$KS" -storepass "$KS_PASSWORD" -alias "$ALIAS" | grep -E 'SHA1:|SHA256:' | head -2
+            SIZE=$(stat -c %s "$KS"); HEAD=$(head -c 4 "$KS" | od -An -tx1 | tr -d ' \n')
+            case "$HEAD" in feedfeed|3082*) echo "ملف المفتاح سليم الشكل، وحجمه $SIZE بايت";; *) echo "::error::KS_B64 ليس ملف مفتاح (الحجم $SIZE بايت)"; exit 1;; esac
+            # كلمة السر كما هي، ثم بلا فراغات حولها، ثم كل جزء منها إن لُصق أكثر من نص في الخانة نفسها
+            mapfile -t TRY < <(printf '%s\n' "$KS_PASSWORD" | tr -d '\r' | sed 's/^[[:space:]]*//; s/[[:space:]]*$//'; printf '%s\n' "$KS_PASSWORD" | tr -s '[:space:]' '\n')
+            ALIAS=""; ERR=""
+            for P in "${TRY[@]}"; do
+              [ ${#P} -ge 6 ] || continue
+              echo "::add-mask::$P"
+              OUT=$(KP="$P" LC_ALL=C keytool -J-Duser.language=en -list -keystore "$KS" -storepass:env KP 2>&1) || { ERR=$(printf '%s' "$OUT" | grep -i 'error' | head -1); continue; }
+              ALIAS=$(printf '%s\n' "$OUT" | grep -iE 'PrivateKeyEntry' | head -1 | cut -d, -f1); KS_PASS="$P"; break
+            done
+            [ "$(printf '%s' "$KS_PASSWORD" | tr -s '[:space:]' '\n' | grep -c .)" -gt 1 ] && echo "::warning::في خانة KS_PASSWORD أكثر من نص واحد"
+            [ -n "$ALIAS" ] || { echo "::error::كلمة السر في KS_PASSWORD لا تفتح المفتاح: $ERR"; exit 1; }
+            { echo "KS_FILE=$KS"; echo "KS_ALIAS=$ALIAS"; echo "SIGNED=1"; echo "KS_PASS=$KS_PASS"; } >> "$GITHUB_ENV"
+            KP="$KS_PASS" keytool -list -v -keystore "$KS" -storepass:env KP -alias "$ALIAS" | grep -E 'SHA1:|SHA256:' | head -2
           else
             echo "::warning::مفتاح الرفع غير مضاف (KS_B64 وKS_PASSWORD): تُبنى نسخة المعاينة وحدها، ويُفحص كود المتجر دون توقيعه."
           fi
@@ -33,7 +44,7 @@ jobs:
       - name: البناء
         working-directory: android
         run: |
-          [ "$SIGNED" = "1" ] || unset KS_PASSWORD KS_B64
+          if [ "$SIGNED" = "1" ]; then export KS_PASSWORD="$KS_PASS"; else unset KS_PASSWORD KS_B64; fi
           gradle :app:assemblePreviewRelease :app:bundleStoreRelease --no-daemon --stacktrace
           mkdir -p ../out
           VN=$(sed -n "s/.*versionName '\(.*\)'.*/\1/p" app/build.gradle)
