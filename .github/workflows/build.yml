@@ -70,6 +70,15 @@ jobs:
           "$ANDROID_HOME/build-tools/36.0.0/aapt2" dump badging "$APK" | grep -E "^package|sdkVersion|uses-permission|application-label"
           "$ANDROID_HOME/build-tools/36.0.0/zipalign" -c -P 16 4 "$APK" && echo "محاذاة 16 كيلوبايت سليمة"
           unzip -l "$APK" | grep '\.so$' || echo "لا مكتبات أصلية"
+      - name: التحقق من توقيع ملف Play
+        if: env.SIGNED == '1'
+        run: |
+          AAB=$(ls out/*-play.aab)
+          jarsigner -verify "$AAB" | grep -q "jar verified" || { echo "::error::ملف Play غير موقّع"; exit 1; }
+          FILE=$(keytool -printcert -jarfile "$AAB" | grep -m1 'SHA256:' | awk '{print $2}')
+          KEY=$(KP="$KS_PASS" keytool -list -v -keystore "$KS_FILE" -storepass:env KP -alias "$KS_ALIAS" | grep -m1 'SHA256:' | awk '{print $2}')
+          [ "$FILE" = "$KEY" ] || { echo "::error::ملف Play موقّع بمفتاح آخر"; exit 1; }
+          echo "ملف Play موقّع بمفتاح الرفع: $FILE"
       - uses: actions/upload-artifact@v4
         with: { name: dajjal, path: out/, retention-days: 5 }
       - name: نشر نسخة المعاينة للتنزيل المباشر
