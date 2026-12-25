@@ -1,0 +1,269 @@
+yes: standard output: Broken pipe
+* daemon not running; starting now at tcp:5037
+* daemon started successfully
+المحاكي جاهز
+Performing Streamed Install
+Success
+Starting: Intent { cmp=com.almaateeq.dajjal.preview/com.almaateeq.dajjal.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.almaateeq.dajjal.preview/com.almaateeq.dajjal.MainActivity
+TotalTime: 3726
+WaitTime: 3741
+Complete
+error: closed
+adb: device offline
+error: device offline
+shot 1-intro
+node:internal/deps/undici/undici:15503
+      Error.captureStackTrace(err);
+            ^
+
+TypeError: fetch failed
+    at node:internal/deps/undici/undici:15503:13
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async file:///home/runner/work/ajjal-musattah/ajjal-musattah/tools/cdp.mjs:2:18 {
+  [cause]: Error: connect ECONNREFUSED 127.0.0.1:9222
+      at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1638:16) {
+    errno: -111,
+    code: 'ECONNREFUSED',
+    syscall: 'connect',
+    address: '127.0.0.1',
+    port: 9222
+  }
+}
+
+Node.js v22.24.0
+tools/smoke.sh: line 20:  2396 Segmentation fault         (core dumped) "$ANDROID_HOME/emulator/emulator" -avd t -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-snapshot > shots/emulator.txt 2>&1
+node:internal/deps/undici/undici:15503
+      Error.captureStackTrace(err);
+            ^
+
+TypeError: fetch failed
+    at node:internal/deps/undici/undici:15503:13
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async file:///home/runner/work/ajjal-musattah/ajjal-musattah/tools/cdp.mjs:2:18 {
+  [cause]: Error: connect ECONNREFUSED 127.0.0.1:9222
+      at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1638:16) {
+    errno: -111,
+    code: 'ECONNREFUSED',
+    syscall: 'connect',
+    address: '127.0.0.1',
+    port: 9222
+  }
+}
+
+Node.js v22.24.0
+error: no devices/emulators found
+shot 2-chat
+node:internal/deps/undici/undici:15503
+      Error.captureStackTrace(err);
+            ^
+
+TypeError: fetch failed
+    at node:internal/deps/undici/undici:15503:13
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async file:///home/runner/work/ajjal-musattah/ajjal-musattah/tools/cdp.mjs:2:18 {
+  [cause]: Error: connect ECONNREFUSED 127.0.0.1:9222
+      at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1638:16) {
+    errno: -111,
+    code: 'ECONNREFUSED',
+    syscall: 'connect',
+    address: '127.0.0.1',
+    port: 9222
+  }
+}
+
+Node.js v22.24.0
+error: no devices/emulators found
+shot 3-home-banner
+node:internal/deps/undici/undici:15503
+      Error.captureStackTrace(err);
+            ^
+
+TypeError: fetch failed
+    at node:internal/deps/undici/undici:15503:13
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async file:///home/runner/work/ajjal-musattah/ajjal-musattah/tools/cdp.mjs:2:18 {
+  [cause]: Error: connect ECONNREFUSED 127.0.0.1:9222
+      at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1638:16) {
+    errno: -111,
+    code: 'ECONNREFUSED',
+    syscall: 'connect',
+    address: '127.0.0.1',
+    port: 9222
+  }
+}
+
+Node.js v22.24.0
+error: no devices/emulators found
+shot 4-narrations-no-ad
+node:internal/deps/undici/undici:15503
+      Error.captureStackTrace(err);
+            ^
+
+TypeError: fetch failed
+    at node:internal/deps/undici/undici:15503:13
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async file:///home/runner/work/ajjal-musattah/ajjal-musattah/tools/cdp.mjs:2:18 {
+  [cause]: Error: connect ECONNREFUSED 127.0.0.1:9222
+      at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1638:16) {
+    errno: -111,
+    code: 'ECONNREFUSED',
+    syscall: 'connect',
+    address: '127.0.0.1',
+    port: 9222
+  }
+}
+
+Node.js v22.24.0
+error: no devices/emulators found
+shot 5-day
+node:internal/deps/undici/undici:15503
+      Error.captureStackTrace(err);
+            ^
+
+TypeError: fetch failed
+    at node:internal/deps/undici/undici:15503:13
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async file:///home/runner/work/ajjal-musattah/ajjal-musattah/tools/cdp.mjs:2:18 {
+  [cause]: Error: connect ECONNREFUSED 127.0.0.1:9222
+      at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1638:16) {
+    errno: -111,
+    code: 'ECONNREFUSED',
+    syscall: 'connect',
+    address: '127.0.0.1',
+    port: 9222
+  }
+}
+
+Node.js v22.24.0
+adb: no devices/emulators found
+node:internal/deps/undici/undici:15503
+      Error.captureStackTrace(err);
+            ^
+
+TypeError: fetch failed
+    at node:internal/deps/undici/undici:15503:13
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async file:///home/runner/work/ajjal-musattah/ajjal-musattah/tools/cdp.mjs:2:18 {
+  [cause]: Error: connect ECONNREFUSED 127.0.0.1:9222
+      at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1638:16) {
+    errno: -111,
+    code: 'ECONNREFUSED',
+    syscall: 'connect',
+    address: '127.0.0.1',
+    port: 9222
+  }
+}
+
+Node.js v22.24.0
+adb: no devices/emulators found
+node:internal/deps/undici/undici:15503
+      Error.captureStackTrace(err);
+            ^
+
+TypeError: fetch failed
+    at node:internal/deps/undici/undici:15503:13
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async file:///home/runner/work/ajjal-musattah/ajjal-musattah/tools/cdp.mjs:2:18 {
+  [cause]: Error: connect ECONNREFUSED 127.0.0.1:9222
+      at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1638:16) {
+    errno: -111,
+    code: 'ECONNREFUSED',
+    syscall: 'connect',
+    address: '127.0.0.1',
+    port: 9222
+  }
+}
+
+Node.js v22.24.0
+adb: no devices/emulators found
+node:internal/deps/undici/undici:15503
+      Error.captureStackTrace(err);
+            ^
+
+TypeError: fetch failed
+    at node:internal/deps/undici/undici:15503:13
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async file:///home/runner/work/ajjal-musattah/ajjal-musattah/tools/cdp.mjs:2:18 {
+  [cause]: Error: connect ECONNREFUSED 127.0.0.1:9222
+      at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1638:16) {
+    errno: -111,
+    code: 'ECONNREFUSED',
+    syscall: 'connect',
+    address: '127.0.0.1',
+    port: 9222
+  }
+}
+
+Node.js v22.24.0
+node:internal/deps/undici/undici:15503
+      Error.captureStackTrace(err);
+            ^
+
+TypeError: fetch failed
+    at node:internal/deps/undici/undici:15503:13
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async file:///home/runner/work/ajjal-musattah/ajjal-musattah/tools/cdp.mjs:2:18 {
+  [cause]: Error: connect ECONNREFUSED 127.0.0.1:9222
+      at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1638:16) {
+    errno: -111,
+    code: 'ECONNREFUSED',
+    syscall: 'connect',
+    address: '127.0.0.1',
+    port: 9222
+  }
+}
+
+Node.js v22.24.0
+node:internal/deps/undici/undici:15503
+      Error.captureStackTrace(err);
+            ^
+
+TypeError: fetch failed
+    at node:internal/deps/undici/undici:15503:13
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async file:///home/runner/work/ajjal-musattah/ajjal-musattah/tools/cdp.mjs:2:18 {
+  [cause]: Error: connect ECONNREFUSED 127.0.0.1:9222
+      at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1638:16) {
+    errno: -111,
+    code: 'ECONNREFUSED',
+    syscall: 'connect',
+    address: '127.0.0.1',
+    port: 9222
+  }
+}
+
+Node.js v22.24.0
+error: no devices/emulators found
+shot 6-after-quiz-ad
+adb: no devices/emulators found
+adb: no devices/emulators found
+adb: no devices/emulators found
+error: no devices/emulators found
+shot 7-second-open
+adb: no devices/emulators found
+adb: no devices/emulators found
+node:internal/deps/undici/undici:15503
+      Error.captureStackTrace(err);
+            ^
+
+TypeError: fetch failed
+    at node:internal/deps/undici/undici:15503:13
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async file:///home/runner/work/ajjal-musattah/ajjal-musattah/tools/cdp.mjs:2:18 {
+  [cause]: Error: connect ECONNREFUSED 127.0.0.1:9222
+      at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1638:16) {
+    errno: -111,
+    code: 'ECONNREFUSED',
+    syscall: 'connect',
+    address: '127.0.0.1',
+    port: 9222
+  }
+}
+
+Node.js v22.24.0
+error: no devices/emulators found
+shot 8-intro-en
+- waiting for device -
