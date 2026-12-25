@@ -23,7 +23,11 @@ jobs:
             SIZE=$(stat -c %s "$KS"); HEAD=$(head -c 4 "$KS" | od -An -tx1 | tr -d ' \n')
             case "$HEAD" in feedfeed|3082*) echo "ملف المفتاح سليم الشكل، وحجمه $SIZE بايت";; *) echo "::error::KS_B64 ليس ملف مفتاح (الحجم $SIZE بايت)"; exit 1;; esac
             # كلمة السر كما هي، ثم بلا فراغات حولها، ثم كل جزء منها إن لُصق أكثر من نص في الخانة نفسها
-            mapfile -t TRY < <(printf '%s\n' "$KS_PASSWORD" | tr -d '\r' | sed 's/^[[:space:]]*//; s/[[:space:]]*$//'; printf '%s\n' "$KS_PASSWORD" | tr -s '[:space:]' '\n')
+            CLEAN=$(printf '%s\n' "$KS_PASSWORD" | LC_ALL=C sed 's/[^ -~]/ /g')
+            mapfile -t TRY < <(printf '%s\n' "$KS_PASSWORD" | tr -d '\r' | sed 's/^[[:space:]]*//; s/[[:space:]]*$//'
+              printf '%s\n' "$CLEAN" | tr -s ' ' '\n'
+              printf '%s\n' "$CLEAN" | tr -s ' ' '\n' | sed 's/^[^:=]*[:=]//'
+              printf '%s\n' "$CLEAN" | tr -s ' "'"'"'<>()[],;:' '\n')
             ALIAS=""; ERR=""
             for P in "${TRY[@]}"; do
               [ ${#P} -ge 6 ] || continue
@@ -31,7 +35,9 @@ jobs:
               OUT=$(KP="$P" LC_ALL=C keytool -J-Duser.language=en -list -keystore "$KS" -storepass:env KP 2>&1) || { ERR=$(printf '%s' "$OUT" | grep -i 'error' | head -1); continue; }
               ALIAS=$(printf '%s\n' "$OUT" | grep -iE 'PrivateKeyEntry' | head -1 | cut -d, -f1); KS_PASS="$P"; break
             done
-            [ "$(printf '%s' "$KS_PASSWORD" | tr -s '[:space:]' '\n' | grep -c .)" -gt 1 ] && echo "::warning::في خانة KS_PASSWORD أكثر من نص واحد"
+            N=$(printf '%s' "$KS_PASSWORD" | tr -s '[:space:]' '\n' | grep -c . || true)
+            [ "$N" -le 1 ] || echo "::warning::في خانة KS_PASSWORD $N أجزاء تفصلها مسافات أو أسطر، والمطلوب جزء واحد"
+            ! printf '%s' "$KS_PASSWORD" | LC_ALL=C grep -q '[^ -~]' || echo "::warning::في خانة KS_PASSWORD حروف عربية أو رموز خفية"
             # البصمة علنية، وتُقرأ بلا كلمة سر، فنعرف هل الملف هو المفتاح الصحيح
             echo | LC_ALL=C keytool -J-Duser.language=en -list -keystore "$KS" 2>/dev/null | grep -aE "Entry|fingerprint" || true
             [ -n "$ALIAS" ] || { echo "::error::كلمة السر في KS_PASSWORD لا تفتح المفتاح: $ERR"; exit 1; }
