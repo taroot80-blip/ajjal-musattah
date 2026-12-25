@@ -1,0 +1,30 @@
+name: الدجال المسطّح — تجربة المعاينة في المحاكي
+# عند الطلب فقط: ينزّل آخر نسخة معاينة، ويشغّلها في محاكي أندرويد 15، ويضع الصور في فرع preview-shots
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - run: gh release download preview --pattern '*-preview.apk' --dir out
+      - name: تشغيل المعاينة
+        timeout-minutes: 10
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules >/dev/null
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          bash tools/smoke.sh "$(ls out/*-preview.apk)" 2>&1 | tee run.txt; exit "${PIPESTATUS[0]}"
+      - name: حفظ الصور في فرع مستقل
+        if: always()
+        run: |
+          mkdir -p shots; cp run.txt shots/ 2>/dev/null || true
+          cd shots && git init -q -b preview-shots && git add -A
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "صور المعاينة"
+          git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}" preview-shots

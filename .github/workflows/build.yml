@@ -2,11 +2,6 @@ name: الدجال المسطّح — بناء أندرويد
 # عند الطلب فقط (Run workflow)، لا مع كل رفع للكود
 on:
   workflow_dispatch:
-    inputs:
-      smoke:
-        description: تشغيل نسخة المعاينة في محاكي أندرويد والتقاط صور
-        type: boolean
-        default: true
 permissions:
   contents: write
 jobs:
@@ -56,20 +51,8 @@ jobs:
           "$ANDROID_HOME/build-tools/36.0.0/aapt2" dump badging "$APK" | grep -E "^package|sdkVersion|uses-permission|application-label"
           "$ANDROID_HOME/build-tools/36.0.0/zipalign" -c -P 16 4 "$APK" && echo "محاذاة 16 كيلوبايت سليمة"
           unzip -l "$APK" | grep '\.so$' || echo "لا مكتبات أصلية"
-      - uses: actions/setup-node@v4
-        if: inputs.smoke
-        with: { node-version: '22' }
-      - name: تشغيل المعاينة في المحاكي
-        if: inputs.smoke
-        continue-on-error: true
-        timeout-minutes: 9
-        run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules >/dev/null
-          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
-          bash tools/smoke.sh "$(ls out/*-preview.apk)"
       - uses: actions/upload-artifact@v4
-        if: always()
-        with: { name: dajjal, path: "out/\nshots/", retention-days: 5 }
+        with: { name: dajjal, path: out/, retention-days: 5 }
       - name: نشر نسخة المعاينة للتنزيل المباشر
         env:
           GH_TOKEN: ${{ github.token }}

@@ -2,12 +2,13 @@
 # يشغّل نسخة المعاينة في محاكي أندرويد 15، ويقود صفحتها عبر DevTools، ويلتقط صورًا ويفحص الأعطال
 set -u
 APK="$1"; PKG=com.almaateeq.dajjal.preview; ACT=$PKG/com.almaateeq.dajjal.MainActivity; mkdir -p shots
+export ANDROID_AVD_HOME="$HOME/.android/avd"; mkdir -p "$ANDROID_AVD_HOME"
 IMG="system-images;android-35;google_apis;x86_64"; B="$ANDROID_HOME/cmdline-tools/latest/bin"
 yes | "$B/sdkmanager" "$IMG" emulator platform-tools >/dev/null
 echo no | "$B/avdmanager" create avd -n t -k "$IMG" -d pixel_6 --force >/dev/null
 export PATH="$ANDROID_HOME/platform-tools:$PATH"
-"$ANDROID_HOME/emulator/emulator" -avd t -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-snapshot >/dev/null 2>&1 &
-timeout 240 adb wait-for-device shell 'while [ -z "$(getprop sys.boot_completed)" ]; do sleep 2; done' || exit 1
+"$ANDROID_HOME/emulator/emulator" -avd t -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-snapshot > shots/emulator.txt 2>&1 &
+timeout 240 adb wait-for-device shell 'while [ -z "$(getprop sys.boot_completed)" ]; do sleep 2; done' || { tail -20 shots/emulator.txt; exit 1; }
 echo "المحاكي جاهز"; adb install -r "$APK" || exit 1
 adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS
 shot(){ timeout 20 adb exec-out screencap -p > "shots/$1.png"; echo "shot $1"; }
