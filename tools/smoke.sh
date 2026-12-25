@@ -1,38 +1,34 @@
 #!/usr/bin/env bash
-# يشغّل نسخة المعاينة في محاكي أندرويد 15 ويلتقط صورًا ويفحص الأعطال
+# يشغّل نسخة المعاينة في محاكي أندرويد 15، ويقود صفحتها عبر DevTools، ويلتقط صورًا ويفحص الأعطال
 set -u
-APK="$1"; PKG=com.almaateeq.dajjal.preview; mkdir -p shots
+APK="$1"; PKG=com.almaateeq.dajjal.preview; ACT=$PKG/com.almaateeq.dajjal.MainActivity; mkdir -p shots
 IMG="system-images;android-35;google_apis;x86_64"; B="$ANDROID_HOME/cmdline-tools/latest/bin"
 yes | "$B/sdkmanager" "$IMG" emulator platform-tools >/dev/null
 echo no | "$B/avdmanager" create avd -n t -k "$IMG" -d pixel_6 --force >/dev/null
-PATH="$ANDROID_HOME/platform-tools:$PATH"
+export PATH="$ANDROID_HOME/platform-tools:$PATH"
 "$ANDROID_HOME/emulator/emulator" -avd t -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-snapshot >/dev/null 2>&1 &
-timeout 300 adb wait-for-device shell 'while [ -z "$(getprop sys.boot_completed)" ]; do sleep 2; done' || exit 1
-adb install -r "$APK" || exit 1
+timeout 240 adb wait-for-device shell 'while [ -z "$(getprop sys.boot_completed)" ]; do sleep 2; done' || exit 1
+echo "المحاكي جاهز"; adb install -r "$APK" || exit 1
 adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS
-shot(){ adb exec-out screencap -p > "shots/$1.png"; }
-tap(){ # يضغط العنصر الذي يحمل النص
-  adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb pull /sdcard/u.xml /tmp/u.xml >/dev/null 2>&1
-  XY=$(python3 - "$1" <<'P'
-import re,sys
-t=open('/tmp/u.xml',encoding='utf-8').read()
-for m in re.finditer(r'<node [^>]*>',t):
-    n=m.group(0)
-    if sys.argv[1] in n:
-        a=re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',n)
-        if a:
-            x1,y1,x2,y2=map(int,a.groups()); print((x1+x2)//2,(y1+y2)//2); break
-P
-)
-  [ -n "$XY" ] && adb shell input tap $XY && echo "tap $1 @ $XY" || echo "NOT FOUND: $1"; }
+shot(){ timeout 20 adb exec-out screencap -p > "shots/$1.png"; echo "shot $1"; }
+js(){ timeout 15 node tools/cdp.mjs "$1"; }
+fwd(){ sleep 1; adb forward tcp:9222 "localabstract:webview_devtools_remote_$(adb shell pidof $PKG)" >/dev/null; }
 adb logcat -c
-adb shell am start -W -n $PKG/com.almaateeq.dajjal.MainActivity; sleep 12; shot 1-intro
-tap "ادخل بلا صوت"; sleep 9; tap "ادخل إلى أبوابي"; sleep 4; shot 2-chat
-tap "أبوابي"; sleep 15; shot 3-home-banner
-adb shell cmd uimode night yes; sleep 3; shot 4-night; adb shell cmd uimode night no
-adb shell am force-stop $PKG; adb shell am start -W -n $PKG/com.almaateeq.dajjal.MainActivity; sleep 10; shot 5-second-open
-adb shell input keyevent KEYCODE_HOME; sleep 1
+adb shell am start -W -n $ACT; sleep 11; fwd; shot 1-intro
+js "document.getElementById('silent').click()"; sleep 8
+js "document.querySelector('#intro > button:last-of-type').click()"; sleep 3; shot 2-chat
+js "go('home')"; sleep 14; shot 3-home-banner
+js "go('window')"; sleep 2; shot 4-narrations-no-ad
+js "pickTheme('light');go('ai')"; sleep 3; shot 5-day
+js "pickTheme('auto');isNight()"; adb shell cmd uimode night yes; sleep 3; js "[isNight(),document.documentElement.dataset.theme].join()"; adb shell cmd uimode night no
+js "pickTheme('light');testN=NativeApp.testNotify('تجربة الإشعار');1"; sleep 1; adb shell dumpsys notification --noredact | grep -A12 "pkg=$PKG" | grep -E "android.title|android.text|channel=" | head -4
+js "go('scale')"; sleep 1
+js "for(let i=0;i<8;i++){document.querySelector('[data-a=d]').click();document.querySelector('#nx').click()};document.querySelector('#again')?'quiz done':'no'"
+js "go('home');1"; sleep 5; shot 6-after-quiz-ad
+adb shell dumpsys activity activities | grep -E "ResumedActivity" | head -2
+adb shell am force-stop $PKG; adb shell am start -W -n $ACT; sleep 9; shot 7-second-open; fwd
+js "switchLang(false);1"; sleep 9; shot 8-intro-en
 adb logcat -d > shots/logcat.txt
-grep -E "FATAL EXCEPTION|AndroidRuntime.*$PKG" shots/logcat.txt && echo "::error::عطل في التطبيق" || echo "لا أعطال"
-grep -iE "Ads +:|Play Core|AppUpdate|chromium.*(Uncaught|Error)" shots/logcat.txt | head -30
+if grep -qE "FATAL EXCEPTION" shots/logcat.txt; then grep -A12 "FATAL EXCEPTION" shots/logcat.txt; echo "::error::عطل في التطبيق"; else echo "لا أعطال"; fi
+grep -iE " Ads +:|AppUpdate|PlayCore|INFO:CONSOLE" shots/logcat.txt | head -30
 adb emu kill >/dev/null 2>&1; exit 0

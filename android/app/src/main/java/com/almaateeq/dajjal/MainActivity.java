@@ -59,6 +59,7 @@ public class MainActivity extends Activity {
         root.setBackgroundColor(BG);
         web = new WebView(this);
         web.setBackgroundColor(BG);
+        if (BuildConfig.PREVIEW) WebView.setWebContentsDebuggingEnabled(true); // للفحص الآلي في نسخة المعاينة وحدها
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
