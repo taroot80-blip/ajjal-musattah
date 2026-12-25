@@ -23,6 +23,7 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
+import android.widget.LinearLayout;
 import android.window.OnBackInvokedCallback;
 import android.window.OnBackInvokedDispatcher;
 import java.io.ByteArrayInputStream;
@@ -37,7 +38,7 @@ import java.util.Locale;
 /** «الدجال المسطّح»: يعرض التطبيق من assets/www عبر أصل https ثابت، ويربطه بالتلقين الصوتي وإشعار كشف الوساوس اليومي. */
 public class MainActivity extends Activity {
     private static final String HOST = "appassets.androidplatform.net";
-    private static final int BG = 0xFF0B0805;
+    private static final int BG = 0xFF0B0805, BG_DAY = 0xFFFBF5E9;
     private static final int RC_SPEECH = 11, RC_SAVE = 12, RC_PICK = 13;
 
     private WebView web;
@@ -46,11 +47,15 @@ public class MainActivity extends Activity {
     private final List<Voice> arVoices = new ArrayList<Voice>();
     private byte[] pendingSave;
     private ValueCallback<Uri[]> fileCb;
+    private LinearLayout root;
+    private AdsManager ads;
+    private InAppUpdates updates;
 
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
-        FrameLayout root = new FrameLayout(this);
+        root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
         root.setBackgroundColor(BG);
         web = new WebView(this);
         web.setBackgroundColor(BG);
@@ -77,9 +82,15 @@ public class MainActivity extends Activity {
             }
         });
         web.addJavascriptInterface(new Bridge(), "NativeApp");
-        root.addView(web, new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        root.addView(web, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+        // شريط الإعلان تحت الصفحة لا فوقها، فلا يغطي نصًّا ولا زرًّا
+        FrameLayout bannerHolder = new FrameLayout(this);
+        root.addView(bannerHolder, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         setContentView(root);
+        ads = new AdsManager(this, bannerHolder);
+        updates = new InAppUpdates(this);
+        updates.check();
         web.setFocusable(true);
         web.setFocusableInTouchMode(true);
         web.requestFocus();
@@ -128,6 +139,33 @@ public class MainActivity extends Activity {
         else web.loadUrl("https://" + HOST + "/index.html");
     }
 
+    /** لون ما حول الصفحة وأيقونات شريطي النظام بحسب الوضع: ليلي أو نهاري بيج. */
+    @SuppressWarnings("deprecation")
+    private void applyBars(boolean night) {
+        int bg = night ? BG : BG_DAY;
+        root.setBackgroundColor(bg);
+        web.setBackgroundColor(bg);
+        getWindow().setStatusBarColor(bg);
+        if (Build.VERSION.SDK_INT >= 26 || night) getWindow().setNavigationBarColor(bg);
+        int f = 0;
+        if (!night) {
+            f |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+            if (Build.VERSION.SDK_INT >= 26) f |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+        }
+        getWindow().getDecorView().setSystemUiVisibility(f);
+    }
+
+    private boolean systemNight() {
+        return (getResources().getConfiguration().uiMode & android.content.res.Configuration.UI_MODE_NIGHT_MASK)
+                == android.content.res.Configuration.UI_MODE_NIGHT_YES;
+    }
+
+    @Override
+    public void onConfigurationChanged(android.content.res.Configuration c) {
+        super.onConfigurationChanged(c);
+        js("window.__themeAuto&&__themeAuto()");
+    }
+
     private void js(final String code) {
         runOnUiThread(new Runnable() {
             @Override public void run() { web.evaluateJavascript(code, null); }
@@ -154,20 +192,32 @@ public class MainActivity extends Activity {
     }
 
     @Override
+    protected void onResume() {
+        super.onResume();
+        ads.resume();
+        updates.onResume();
+        js("window.__themeAuto&&__themeAuto()");
+    }
+
+    @Override
     protected void onPause() {
         super.onPause();
+        ads.pause();
         web.evaluateJavascript("(function(){try{if(window.AC&&AC.state==='running')AC.suspend()}catch(e){}})()", null);
     }
 
     @Override
     protected void onDestroy() {
         if (tts != null) tts.shutdown();
+        ads.destroy();
+        updates.release();
         super.onDestroy();
     }
 
     @Override
     protected void onActivityResult(int rc, int result, Intent data) {
         super.onActivityResult(rc, result, data);
+        if (updates.onActivityResult(rc, result)) return;
         if (rc == RC_SPEECH) {
             String t = "";
             if (result == RESULT_OK && data != null) {
@@ -184,7 +234,7 @@ public class MainActivity extends Activity {
                 } catch (IOException ignored) { }
             }
             pendingSave = null;
-            if (ok) js("window.App&&App.toast('حُفظ الملف')");
+            if (ok) toast("حُفظ الملف", "File saved");
         } else if (rc == RC_PICK && fileCb != null) {
             Uri[] r = null;
             if (result == RESULT_OK && data != null && data.getData() != null) r = new Uri[] { data.getData() };
@@ -192,6 +242,8 @@ public class MainActivity extends Activity {
             fileCb = null;
         }
     }
+
+    private void toast(String ar, String en) { js("window.App&&App.toast(" + quote(Lang.t(this, ar, en)) + ")"); }
 
     private static String quote(String s) {
         StringBuilder b = new StringBuilder("\"");
@@ -218,6 +270,54 @@ public class MainActivity extends Activity {
 
     /** واجهة تستدعيها صفحة الويب. */
     private final class Bridge {
+        /** انتهت الافتتاحية: الآن يجوز طلب موافقة الإعلانات. */
+        @JavascriptInterface
+        public void ready() { runOnUiThread(() -> ads.start()); }
+
+        /** فُتحت صفحة: هل يجوز فيها شريط الإعلان؟ */
+        @JavascriptInterface
+        public void page(boolean bannerAllowed) { runOnUiThread(() -> ads.setPageAllows(bannerAllowed)); }
+
+        /** لحظة نجاح: إكمال الاختبار أو قراءة باب إلى آخره. */
+        @JavascriptInterface
+        public void success() { runOnUiThread(() -> Feedback.success(MainActivity.this)); }
+
+        /** استراحة طبيعية: طلب التقييم إن حان، وإلا إعلان بعد الاختبار فقط. لا يجتمعان. */
+        @JavascriptInterface
+        public void naturalBreak(boolean adAllowed) {
+            runOnUiThread(() -> { if (!Feedback.askIfDue(MainActivity.this) && adAllowed) ads.maybeShowInterstitial(); });
+        }
+
+        @JavascriptInterface
+        public void rate() { runOnUiThread(() -> Feedback.store(MainActivity.this)); }
+
+        @JavascriptInterface
+        public void share(String name) { runOnUiThread(() -> Feedback.share(MainActivity.this, name)); }
+
+        @JavascriptInterface
+        public void myApps() { runOnUiThread(() -> Feedback.developer(MainActivity.this)); }
+
+        @JavascriptInterface
+        public String version() { return BuildConfig.VERSION_NAME; }
+
+        @JavascriptInterface
+        public boolean adPrivacyNeeded() { return ads.privacyOptionsNeeded(); }
+
+        @JavascriptInterface
+        public void adPrivacy() { runOnUiThread(() -> ads.showPrivacyOptions()); }
+
+        @JavascriptInterface
+        public boolean systemNight() { return MainActivity.this.systemNight(); }
+
+        @JavascriptInterface
+        public void theme(boolean night) { runOnUiThread(() -> applyBars(night)); }
+
+        @JavascriptInterface
+        public void lang(String l) {
+            Lang.set(MainActivity.this, l);
+            Reminder.ensureChannel(MainActivity.this);
+        }
+
         @JavascriptInterface
         public String isTv() {
             android.app.UiModeManager u = (android.app.UiModeManager) getSystemService(UI_MODE_SERVICE);
@@ -272,12 +372,12 @@ public class MainActivity extends Activity {
         public void listen() {
             Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
             i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
-            i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, "ar");
-            i.putExtra(RecognizerIntent.EXTRA_PROMPT, "تكلّم الآن");
+            i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, Lang.t(MainActivity.this, "ar", "en"));
+            i.putExtra(RecognizerIntent.EXTRA_PROMPT, Lang.t(MainActivity.this, "تكلّم الآن", "Speak now"));
             try {
                 startActivityForResult(i, RC_SPEECH);
             } catch (ActivityNotFoundException e) {
-                js("window.App&&App.toast('التلقين الصوتي غير متاح في هذا الجهاز')");
+                toast("التلقين الصوتي غير متاح في هذا الجهاز", "Voice input is not available on this device");
             }
         }
 
@@ -290,7 +390,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void saveFile(String name, String mime, String b64) {
             try { startSave(name, mime, android.util.Base64.decode(b64, android.util.Base64.DEFAULT)); }
-            catch (IllegalArgumentException e) { js("window.App&&App.toast('تعذّر حفظ الملف')"); }
+            catch (IllegalArgumentException e) { toast("تعذّر حفظ الملف", "Could not save the file"); }
         }
 
         /** طباعة الصفحة الحالية أو حفظها PDF عبر خدمة الطباعة في أندرويد. */

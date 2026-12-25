@@ -1,0 +1,250 @@
+package com.almaateeq.dajjal;
+
+import android.app.Activity;
+import android.content.SharedPreferences;
+import android.os.Handler;
+import android.os.Looper;
+import android.view.Gravity;
+import android.view.View;
+import android.widget.FrameLayout;
+
+import com.google.android.gms.ads.AdListener;
+import com.google.android.gms.ads.AdRequest;
+import com.google.android.gms.ads.AdSize;
+import com.google.android.gms.ads.AdView;
+import com.google.android.gms.ads.LoadAdError;
+import com.google.android.gms.ads.MobileAds;
+import com.google.android.gms.ads.RequestConfiguration;
+import com.google.android.gms.ads.interstitial.InterstitialAd;
+import com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback;
+import com.google.android.ump.ConsentInformation;
+import com.google.android.ump.ConsentRequestParameters;
+import com.google.android.ump.UserMessagingPlatform;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.util.Scanner;
+
+/**
+ * إعلانات جوجل (AdMob) مع «مفتاح الإعلانات» عن بُعد.
+ * يقرأ التطبيق حالته من جدول ad_switches في Supabase عند كل فتح:
+ *   صف التطبيق (app_id = APP_ID) وصف «all» للإيقاف العام.
+ * إن لم يصل إلى الجدول يعمل بآخر حالة محفوظة، وفي أول تشغيل تبقى الإعلانات مطفأة.
+ * وإن كان حقل الحزمة في اللوحة فارغًا أرسل التطبيق حزمته (getPackageName) مرة واحدة
+ * إلى ad_report_package، فتظهر في اللوحة دون كتابة يدوية. الدالة لا تكتب فوق حزمة موجودة.
+ *
+ * القالب المعتمد لكل تطبيق جديد: انسخه، وغيّر السطر الأول وAPP_ID وأرقام الوحدات فقط.
+ */
+public final class AdsManager {
+    // ---- تُضبط لكل تطبيق ----
+    static final String APP_ID = "dajjal";
+    // أرقام الوحدات تأتي من gradle.properties (dajjal_banner_bottom وdajjal_interstitial_quiz).
+    // نسخة المتجر بلا أرقام = بلا إعلانات. ونسخة المعاينة تعرض إعلانات Google التجريبية دائمًا، ولا تقرأ المفتاح.
+    static final String BANNER_ID = BuildConfig.BANNER_ID;
+    static final String INTERSTITIAL_ID = BuildConfig.INTERSTITIAL_ID;
+    static final boolean AVAILABLE = !BANNER_ID.isEmpty() && !INTERSTITIAL_ID.isEmpty();
+    static final String SUPABASE_URL = "https://ckounswwbsfbvtwczoqn.supabase.co";
+    static final String SUPABASE_ANON = "sb_publishable_5reApMleeJ9PPRSdmAD0MQ_kNlNuECa"; // مفتاح القراءة العام فقط
+    static final long INTERSTITIAL_GAP_MS = 3 * 60 * 1000;          // إعلان واحد كل 3 دقائق على الأكثر
+
+    private final Activity act;
+    private final FrameLayout bannerHolder;
+    private final SharedPreferences prefs;
+    private volatile boolean bannerOn, interstitialOn, started;
+    private AdView banner;
+    private InterstitialAd inter;
+    private long lastInter;
+
+    // الاستماع المباشر: ما دام التطبيق ظاهرًا يقرأ المفتاح كل LIVE_MS، فيصل التبديل خلال ثوانٍ
+    static final long LIVE_MS = 3000;
+    private final Handler main = new Handler(Looper.getMainLooper());
+    private volatile boolean fetching, pkgSent;
+    private boolean visible;
+    private final Runnable live = new Runnable() {
+        @Override public void run() {
+            if (!visible) return;
+            fetchSwitch();
+            main.postDelayed(this, LIVE_MS);
+        }
+    };
+
+    public AdsManager(Activity act, FrameLayout bannerHolder) {
+        this.act = act;
+        this.bannerHolder = bannerHolder;
+        this.prefs = act.getSharedPreferences("ads_switch", 0);
+        bannerOn = BuildConfig.PREVIEW || prefs.getBoolean("banner", false);
+        interstitialOn = BuildConfig.PREVIEW || prefs.getBoolean("interstitial", false);
+        bannerHolder.setVisibility(View.GONE);
+    }
+
+    /** يُستدعى بعد انتهاء الافتتاحية: لا تُطلب الموافقة (UMP) إلا إذا كان المفتاح مُشغّلًا. */
+    public void start() {
+        if (!AVAILABLE || ready) return;
+        ready = true;
+        askConsent();
+    }
+
+    private boolean ready, asked;
+
+    private void askConsent() {
+        if (!ready || asked || !(bannerOn || interstitialOn)) return;
+        asked = true;
+        ConsentInformation ci = UserMessagingPlatform.getConsentInformation(act);
+        ci.requestConsentInfoUpdate(act, new ConsentRequestParameters.Builder().build(),
+                () -> UserMessagingPlatform.loadAndShowConsentFormIfRequired(act, e -> { if (ci.canRequestAds()) init(); }),
+                e -> { if (ci.canRequestAds()) init(); });
+        if (ci.canRequestAds()) init();
+    }
+
+    /** هل يلزم إظهار «خيارات خصوصية الإعلانات» في الإعدادات (حيث يشترط القانون ذلك)؟ */
+    public boolean privacyOptionsNeeded() {
+        return AVAILABLE && UserMessagingPlatform.getConsentInformation(act).getPrivacyOptionsRequirementStatus()
+                == ConsentInformation.PrivacyOptionsRequirementStatus.REQUIRED;
+    }
+
+    public void showPrivacyOptions() { UserMessagingPlatform.showPrivacyOptionsForm(act, e -> { }); }
+
+    /** الصفحات التي يجوز فيها الشريط: الرئيسية وأبواب الهاتف؛ لا في الروايات ولا الشات ولا الاختبار. */
+    private boolean pageAllows;
+    public void setPageAllows(boolean allows) {
+        if (pageAllows == allows) return;
+        pageAllows = allows;
+        apply();
+    }
+
+    private void init() {
+        if (started) return;
+        started = true;
+        // تصنيف G: إعلانات مناسبة لكل الأعمار، ويتقدّم على إعداد الحساب
+        MobileAds.setRequestConfiguration(new RequestConfiguration.Builder()
+                .setMaxAdContentRating(RequestConfiguration.MAX_AD_CONTENT_RATING_G).build());
+        MobileAds.initialize(act, s -> act.runOnUiThread(this::apply));
+    }
+
+    /** يطبّق الحالة الحالية للمفتاح: يُظهر الإعلان أو يُخفيه تمامًا. */
+    private void apply() {
+        if (!started) return;
+        if (bannerOn) {
+            if (banner == null && pageAllows) {
+                banner = new AdView(act);
+                banner.setAdUnitId(BANNER_ID);
+                banner.setAdSize(AdSize.BANNER);
+                banner.setAdListener(new AdListener() {
+                    @Override public void onAdLoaded() { loaded = true; showBanner(); }
+                    @Override public void onAdFailedToLoad(LoadAdError e) { if (!loaded) bannerHolder.setVisibility(View.GONE); }
+                });
+                bannerHolder.addView(banner, new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER));
+                banner.loadAd(new AdRequest.Builder().build());
+            }
+            showBanner();
+        } else {
+            bannerHolder.setVisibility(View.GONE);
+            if (banner != null) { bannerHolder.removeAllViews(); banner.destroy(); banner = null; loaded = false; }
+        }
+        if (interstitialOn && inter == null) loadInterstitial();
+        if (!interstitialOn) inter = null;
+    }
+
+    private boolean loaded;
+    private void showBanner() {
+        boolean on = bannerOn && loaded && pageAllows;
+        bannerHolder.setVisibility(on ? View.VISIBLE : View.GONE);
+        if (banner != null) { if (on && visible) banner.resume(); else banner.pause(); }
+    }
+
+    private boolean loadingInter;
+    private void loadInterstitial() {
+        if (loadingInter) return;
+        loadingInter = true;
+        InterstitialAd.load(act, INTERSTITIAL_ID, new AdRequest.Builder().build(), new InterstitialAdLoadCallback() {
+            @Override public void onAdLoaded(InterstitialAd ad) { loadingInter = false; inter = ad; }
+            @Override public void onAdFailedToLoad(LoadAdError e) { loadingInter = false; inter = null; }
+        });
+    }
+
+    /** يُستدعى عند استراحة طبيعية فقط (الخروج من نتيجة «الميزان»)، لا عند الفتح ولا الخروج. */
+    public void maybeShowInterstitial() {
+        long now = System.currentTimeMillis();
+        if (!interstitialOn || inter == null || now - lastInter < INTERSTITIAL_GAP_MS) return;
+        lastInter = now;
+        InterstitialAd ad = inter;
+        inter = null;
+        ad.show(act);
+        loadInterstitial();
+    }
+
+    /** يقرأ صف التطبيق وصف «all» من Supabase في خيط جانبي. */
+    private void fetchSwitch() {
+        if (!AVAILABLE || BuildConfig.PREVIEW || fetching) return;
+        fetching = true;
+        new Thread(() -> {
+            try {
+                URL u = new URL(SUPABASE_URL + "/rest/v1/ad_switches?select=app_id,package,enabled,banner,interstitial&app_id=in.(all," + APP_ID + ")");
+                HttpURLConnection c = (HttpURLConnection) u.openConnection();
+                c.setConnectTimeout(6000);
+                c.setReadTimeout(6000);
+                c.setRequestProperty("apikey", SUPABASE_ANON);
+                c.setRequestProperty("Authorization", "Bearer " + SUPABASE_ANON);
+                String body;
+                try (InputStream in = c.getInputStream(); Scanner sc = new Scanner(in, "UTF-8").useDelimiter("\\A")) {
+                    body = sc.hasNext() ? sc.next() : "[]";
+                }
+                JSONArray rows = new JSONArray(body);
+                boolean all = true, on = false, b = false, i = false, noPkg = false;
+                for (int k = 0; k < rows.length(); k++) {
+                    JSONObject r = rows.getJSONObject(k);
+                    if ("all".equals(r.optString("app_id"))) all = r.optBoolean("enabled", true);
+                    else {
+                        on = r.optBoolean("enabled", false); b = r.optBoolean("banner", true); i = r.optBoolean("interstitial", false);
+                        noPkg = r.isNull("package") || r.optString("package", "").trim().isEmpty();
+                    }
+                }
+                // الأولوية للمفتاح: تُطبَّق حالته فورًا قبل أي خطوة أخرى
+                boolean nb = all && on && b, ni = all && on && i;
+                boolean changed = nb != bannerOn || ni != interstitialOn;
+                if (changed || !started) main.post(() -> { bannerOn = nb; interstitialOn = ni; askConsent(); apply(); });
+                if (changed) prefs.edit().putBoolean("banner", nb).putBoolean("interstitial", ni).apply();
+                // بعده وفي الخلفية: يرسل حزمته إن كانت فارغة في اللوحة
+                if (noPkg && !pkgSent) { pkgSent = true; reportPackage(); }
+            } catch (Exception ignored) {
+                // دون اتصال: تبقى آخر حالة محفوظة
+            } finally {
+                fetching = false;
+            }
+        }).start();
+    }
+
+    /** يرسل حزمة التطبيق إلى اللوحة حين يكون حقلها فارغًا (يُستدعى من خيط جانبي). */
+    private void reportPackage() {
+        try {
+            URL u = new URL(SUPABASE_URL + "/rest/v1/rpc/ad_report_package");
+            HttpURLConnection c = (HttpURLConnection) u.openConnection();
+            c.setConnectTimeout(6000);
+            c.setReadTimeout(6000);
+            c.setRequestMethod("POST");
+            c.setDoOutput(true);
+            c.setRequestProperty("apikey", SUPABASE_ANON);
+            c.setRequestProperty("Authorization", "Bearer " + SUPABASE_ANON);
+            c.setRequestProperty("Content-Type", "application/json");
+            JSONObject body = new JSONObject().put("p_app", APP_ID).put("p_package", act.getPackageName());
+            try (java.io.OutputStream out = c.getOutputStream()) { out.write(body.toString().getBytes("UTF-8")); }
+            c.getResponseCode();
+            c.disconnect();
+        } catch (Exception ignored) {
+            // يُعاد المحاولة عند الفتح التالي
+        }
+    }
+
+    public void resume() {
+        visible = true;
+        showBanner();
+        main.removeCallbacks(live);
+        main.post(live);   // قراءة فورية ثم كل LIVE_MS
+    }
+    public void pause() { visible = false; main.removeCallbacks(live); if (banner != null) banner.pause(); }
+    public void destroy() { visible = false; main.removeCallbacks(live); if (banner != null) banner.destroy(); }
+}

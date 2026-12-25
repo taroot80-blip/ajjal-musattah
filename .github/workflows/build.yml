@@ -1,0 +1,75 @@
+name: الدجال المسطّح — بناء أندرويد
+# عند الطلب فقط (Run workflow)، لا مع كل رفع للكود
+on:
+  workflow_dispatch:
+    inputs:
+      smoke:
+        description: تشغيل نسخة المعاينة في محاكي أندرويد والتقاط صور
+        type: boolean
+        default: true
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      KS_B64: ${{ secrets.KS_B64 }}
+      KS_PASSWORD: ${{ secrets.KS_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - name: مفتاح الرفع من الأسرار (لا يُحفظ في المستودع)
+        run: |
+          if [ -n "$KS_B64" ] && [ -n "$KS_PASSWORD" ]; then
+            KS="$RUNNER_TEMP/dajjal-upload.jks"
+            printf '%s' "$KS_B64" | tr -d '[:space:]' | base64 -d > "$KS" 2>/dev/null || { echo "::error::KS_B64 ليس نص المفتاح كاملًا؛ انسخه من جديد والصقه وحده"; exit 1; }
+            ALIAS=$(keytool -list -keystore "$KS" -storepass "$KS_PASSWORD" 2>/dev/null | grep -iE 'PrivateKeyEntry' | head -1 | cut -d, -f1)
+            [ -n "$ALIAS" ] || { echo "::error::كلمة السر في KS_PASSWORD لا تفتح المفتاح"; exit 1; }
+            { echo "KS_FILE=$KS"; echo "KS_ALIAS=$ALIAS"; echo "SIGNED=1"; } >> "$GITHUB_ENV"
+            keytool -list -v -keystore "$KS" -storepass "$KS_PASSWORD" -alias "$ALIAS" | grep -E 'SHA1:|SHA256:' | head -2
+          else
+            echo "::warning::مفتاح الرفع غير مضاف (KS_B64 وKS_PASSWORD): تُبنى نسخة المعاينة وحدها، ويُفحص كود المتجر دون توقيعه."
+          fi
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.14.3' }
+      - run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" > /dev/null
+      - name: البناء
+        working-directory: android
+        run: |
+          [ "$SIGNED" = "1" ] || unset KS_PASSWORD KS_B64
+          gradle :app:assemblePreviewRelease :app:bundleStoreRelease --no-daemon --stacktrace
+          mkdir -p ../out
+          VN=$(sed -n "s/.*versionName '\(.*\)'.*/\1/p" app/build.gradle)
+          cp app/build/outputs/apk/preview/release/app-preview-release.apk "../out/dajjal-$VN-preview.apk"
+          if [ "$SIGNED" = "1" ]; then
+            cp app/build/outputs/bundle/storeRelease/app-store-release.aab "../out/dajjal-$VN-play.aab"
+            cp app/build/outputs/mapping/storeRelease/mapping.txt "../out/dajjal-$VN-mapping.txt"
+          fi
+          grep -q '^admobAppId=ca-app-pub' gradle.properties || echo "::warning::أرقام AdMob فارغة: نسخة المتجر بلا إعلانات"
+          ls -la ../out
+      - name: التحقق من المحتوى والأذونات
+        run: |
+          APK=$(ls out/*-preview.apk)
+          for f in index.html en.js privacy.html fonts/fonts.css; do unzip -l "$APK" | grep -q "assets/www/$f" || { echo "::error::ناقص: $f"; exit 1; }; done
+          "$ANDROID_HOME/build-tools/36.0.0/aapt2" dump badging "$APK" | grep -E "^package|sdkVersion|uses-permission|application-label"
+          "$ANDROID_HOME/build-tools/36.0.0/zipalign" -c -P 16 4 "$APK" && echo "محاذاة 16 كيلوبايت سليمة"
+          unzip -l "$APK" | grep '\.so$' || echo "لا مكتبات أصلية"
+      - name: تشغيل المعاينة في المحاكي
+        if: inputs.smoke
+        continue-on-error: true
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules >/dev/null
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          bash tools/smoke.sh "$(ls out/*-preview.apk)"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: dajjal, path: "out/\nshots/", retention-days: 5 }
+      - name: نشر نسخة المعاينة للتنزيل المباشر
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete preview --yes --cleanup-tag 2>/dev/null || true
+          gh release create preview out/*-preview.apk --prerelease --target "$GITHUB_SHA" --title "الدجال المسطّح — لمجرد المعاينة" \
+            --notes "نسخة للتجربة على الهاتف بجانب نسخة المتجر، بإعلانات Google التجريبية. لا تصلح لـ Google Play."

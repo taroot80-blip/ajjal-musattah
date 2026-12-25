@@ -1,4 +1,9 @@
 keys/
 out/
+shots/
 *.jks
 *-password.txt
+android/.gradle/
+android/build/
+android/app/build/
+__pycache__/

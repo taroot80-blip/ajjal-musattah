@@ -16,8 +16,8 @@ import org.json.JSONArray;
 /** «إشعار كشف الوساوس»: تنبيه يومي في الساعة التي يختارها المستخدم، يفتح التطبيق من بدايته. يُعاد جدولته بعد إعادة تشغيل الجهاز. */
 public class Reminder extends BroadcastReceiver {
     static final String CH = "tease", P = "reminder";
-    static final String TITLE = "إشعار كشف الوساوس";
-    static final String DEF = "أتدري ما أخطط لك هذا اليوم؟";
+    static String title(Context c) { return Lang.t(c, "إشعار كشف الوساوس", "Whisper alert"); }
+    static String def(Context c) { return Lang.t(c, "أتدري ما أخطط لك هذا اليوم؟", "Do you know what I am planning for you today?"); }
 
     @Override
     public void onReceive(Context c, Intent i) {
@@ -28,7 +28,7 @@ public class Reminder extends BroadcastReceiver {
             return;
         }
         SharedPreferences p = c.getSharedPreferences(P, 0);
-        if (p.getBoolean("on", true)) show(c, pickTeaser(p));
+        if (p.getBoolean("on", true)) show(c, pickTeaser(c, p));
         schedule(c);
     }
 
@@ -37,21 +37,23 @@ public class Reminder extends BroadcastReceiver {
                 .putBoolean("on", on).putString("teasers", teasers == null ? "[]" : teasers).apply();
     }
 
-    private static String pickTeaser(SharedPreferences p) {
+    private static String pickTeaser(Context c, SharedPreferences p) {
         try {
             JSONArray a = new JSONArray(p.getString("teasers", "[]"));
-            if (a.length() == 0) return DEF;
+            if (a.length() == 0) return def(c);
             long day = System.currentTimeMillis() / 86400000L;
             return a.getString((int) (day % a.length()));
-        } catch (Exception e) { return DEF; }
+        } catch (Exception e) { return def(c); }
     }
 
     static void ensureChannel(Context c) {
         if (Build.VERSION.SDK_INT < 26) return;
         NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
-        if (nm == null || nm.getNotificationChannel(CH) != null) return;
-        NotificationChannel ch = new NotificationChannel(CH, TITLE, NotificationManager.IMPORTANCE_DEFAULT);
-        ch.setDescription("تنبيه يومي مشوّق يفتح التطبيق من بدايته، ويمكن إطفاؤه من الإعدادات");
+        if (nm == null) return;
+        NotificationChannel ch = new NotificationChannel(CH, title(c), NotificationManager.IMPORTANCE_DEFAULT);
+        ch.setDescription(Lang.t(c, "تنبيه يومي مشوّق يفتح التطبيق من بدايته، ويمكن إطفاؤه من الإعدادات",
+                "A daily teaser that opens the app from its beginning. You can turn it off in Settings."));
+        // إعادة الإنشاء بالمعرّف نفسه تحدّث الاسم والوصف فقط، وتُبقي اختيارات المستخدم
         nm.createNotificationChannel(ch);
     }
 
@@ -62,8 +64,7 @@ public class Reminder extends BroadcastReceiver {
         Intent open = new Intent(c, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         PendingIntent pi = PendingIntent.getActivity(c, 1, open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(c, CH) : new Notification.Builder(c);
-        int icon = c.getResources().getIdentifier("ic_notify", "drawable", c.getPackageName());
-        b.setSmallIcon(icon != 0 ? icon : android.R.drawable.ic_dialog_info).setContentTitle(TITLE).setContentText(text)
+        b.setSmallIcon(R.drawable.ic_notify).setContentTitle(title(c)).setContentText(text)
                 .setStyle(new Notification.BigTextStyle().bigText(text)).setColor(0xFFF2B632)
                 .setContentIntent(pi).setAutoCancel(true);
         NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);

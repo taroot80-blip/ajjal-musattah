@@ -4,7 +4,7 @@
 <link rel="stylesheet" href="fonts/fonts.css">
 <style>
 /* التخطيط: هاتف يتكلم بصيغة «أنا» — شاشة قفل بإشعار اليوم، أيقونة تثبيت غير مكتمل بوجه/جمجمة، ثم أبواب بطيف ألوان: ذهبي للدين، أحمر للاحتيال، سماوي للذكاء الاصطناعي، أخضر للوجه النافع */
-:root{
+:root,#intro{
   --bg:#0b0805; --bg2:#1a120b; --bg3:#2a1d12;
   --card:rgba(20,14,9,.78); --line:rgba(242,182,50,.28);
   --gold:#F2B632; --ink:#1a120b; --fg:#efe4d2; --mute:#b9a88f;
@@ -17,7 +17,7 @@
   color-scheme:dark;
 }
 html,body{height:100%}
-body{direction:rtl;text-align:right;background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:16px;line-height:1.75;
+body{text-align:start;background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:16px;line-height:1.75;
   -webkit-tap-highlight-color:transparent;overflow-x:hidden}
 ::selection{background:var(--gold);color:var(--ink)}
 *{box-sizing:border-box}
@@ -143,7 +143,7 @@ button{font-family:inherit;color:inherit}
 .nhead{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute)}
 .nhead .tiny{width:22px;height:22px}
 .nhead b{color:var(--fg);font-weight:700}
-.nhead .tag{margin-inline-start:auto;font-size:12px;padding:2px 10px;border-radius:99px;border:1px solid currentColor}
+.nhead b,.nhead .tag{white-space:nowrap}.nhead .tag{margin-inline-start:auto;font-size:12px;padding:2px 10px;border-radius:99px;border:1px solid currentColor}
 .nbody{margin:10px 0 0;font-size:17px;line-height:1.85}
 .nbody .me{font-family:var(--f-head);color:var(--gold)}
 .nfoot{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
@@ -162,9 +162,9 @@ button{font-family:inherit;color:inherit}
   transition:transform .16s var(--ease-out),border-color .2s}
 .door.metal{border-color:transparent;background:linear-gradient(var(--card),var(--card)) padding-box,var(--metal) border-box;background-size:auto,250% 100%;animation:pop .55s cubic-bezier(.34,1.4,.64,1) forwards,metal 5s linear infinite;animation-delay:calc(var(--i)*70ms),0s}
 .door.metal h3{background:var(--metal);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:metal 5s linear infinite}
-.door,.door.wide{flex-direction:row;justify-content:flex-start;text-align:right;min-height:84px;gap:14px;padding-inline:16px}
+.door,.door.wide{flex-direction:row;justify-content:flex-start;text-align:start;min-height:84px;gap:14px;padding-inline:16px}
 .door .dt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-.door::before{content:'‹';order:3;font-size:26px;line-height:1;color:var(--tone);opacity:.8}
+.door::before{content:'›';order:3;font-size:26px;line-height:1;color:var(--tone);opacity:.8}
 .door::after{content:"";position:absolute;inset:auto 0 0 0;height:2px;background:linear-gradient(90deg,transparent,var(--tone),transparent);opacity:.75;transform:translateX(-100%);animation:sweep 4s linear infinite;animation-delay:calc(var(--i)*400ms)}
 @keyframes sweep{to{transform:translateX(100%)}}
 .door:active{transform:scale(.96)}
@@ -300,6 +300,55 @@ input[type=time],select{min-height:48px;font-size:16px;font-family:var(--f-body)
 .bar input{flex:1;min-width:0;min-height:48px;font-size:16px;font-family:var(--f-body);border-radius:14px;border:1px solid rgba(232,97,60,.4);background:#140b07;color:var(--fg);padding:0 14px}
 footer{margin-top:30px;text-align:center;color:var(--mute);font-size:12.5px}
 
+.lb{font-weight:700;display:block;margin-bottom:6px}
+a{color:var(--gold)} a.chip{display:inline-flex;align-items:center;text-decoration:none}
+.langchip{min-width:110px;background:rgba(11,8,5,.6);position:relative;z-index:3}
+.arnote{margin:12px 4px 0;font-size:13.5px;color:var(--mute);text-align:center}
+[lang=ar][dir=rtl]{text-align:right}
+html[lang=en] .arx,html[lang=en] p[lang=ar],html[lang=en] ul[lang=ar],html[lang=en] .pair [lang=ar]{display:block;font-family:"Amiri",serif;font-size:1.08em;line-height:1.95}
+html[lang=en] .lament[lang=ar]{text-align:center}
+html[lang=en] .src span[lang=ar]{font-family:"Amiri",serif;font-size:14px}
+#thm svg{color:var(--gold)}
+@media (max-width:345px){.logo{font-size:14px}.acts{gap:4px}.top{gap:8px}}
+
+/* ===== الوضع النهاري: بيج بلون البردي. الافتتاحية تبقى ليلية دائمًا (متغيراتها مستقلة) ===== */
+html[data-theme=light]{--bg:#fbf5e9;--bg2:#f6ead0;--bg3:#ecdcbc;--card:rgba(255,252,244,.92);--line:rgba(140,98,18,.34);
+  --gold:#7a5610;--ink:#1a120b;--fg:#2a1d12;--mute:#6a553a;--red:#b01c1c;--bone:#4a3010;--champ:#3a2410;--bronze-hi:#8a5420;--cyan:#0b5f87;--green:#12692f;--teal:#0d5f59;color-scheme:light}
+[data-theme=light] body{background:var(--bg)}
+[data-theme=light] .scene{background:radial-gradient(90% 50% at 85% 0%,rgba(201,128,63,.16),transparent 60%),radial-gradient(80% 50% at 0% 100%,rgba(242,182,50,.14),transparent 60%),linear-gradient(180deg,#fdf8ee,#f6ead0)}
+[data-theme=light] .scene::before{opacity:.13;filter:brightness(.6)}
+[data-theme=light] .scene::after{background:repeating-linear-gradient(0deg,rgba(122,86,16,.045) 0 1px,transparent 1px 4px)}
+[data-theme=light] .laser{box-shadow:none;height:1.5px}
+[data-theme=light] .app .btn{background:#F2B632;color:#1a120b}
+[data-theme=light] .app .btn.ghost{background:#fff8e6;color:#5c400a;box-shadow:0 3px 0 rgba(122,86,16,.22)}
+[data-theme=light] .app .btn.red{background:#b01c1c;color:#fff}[data-theme=light] .app .btn.green{background:#15803d;color:#fff}
+[data-theme=light] .logo{text-shadow:none}
+[data-theme=light] .notif{background:linear-gradient(160deg,#fffdf6,#f8edd4);border-color:rgba(138,84,32,.4);box-shadow:0 12px 28px rgba(90,61,18,.14)}
+[data-theme=light] .chip{background:#fff3d3}
+[data-theme=light] .door{box-shadow:0 6px 18px rgba(90,61,18,.1)}
+[data-theme=light] .door.metal h3{background:none;-webkit-text-fill-color:currentColor;color:#7e3a12}
+[data-theme=light] .blk{background:rgba(255,252,244,.94);border-color:rgba(140,98,18,.24)}
+[data-theme=light] .blk.empty{background:transparent}
+[data-theme=light] .lament{color:#9a3412;text-shadow:none}
+[data-theme=light] .fix{background:rgba(21,128,61,.09);color:#134425}
+[data-theme=light] .note{background:rgba(176,28,28,.07);color:#6d1717}
+[data-theme=light] .qmsg{background:#e7eef2;color:#17242c}
+[data-theme=light] input[type=time],[data-theme=light] select,[data-theme=light] .seg{background:#fffaf0}
+[data-theme=light] .seg button[aria-pressed=true]{background:#F2B632;color:#1a120b}
+[data-theme=light] .wd{background:rgba(255,250,240,.85);border-color:rgba(140,98,18,.2)}
+[data-theme=light] .sw{background:#e6d6b4}
+[data-theme=light] .sw i{background:#7a6547}
+[data-theme=light] .sw[aria-checked=true]{background:#b8431b}[data-theme=light] .sw[aria-checked=true] i{background:#fff}
+[data-theme=light] .banner{background:rgba(255,250,238,.98);box-shadow:0 16px 40px rgba(90,61,18,.28)}
+[data-theme=light] .nbody.tease{color:#8f3411}
+[data-theme=light] .bub.ib{background:linear-gradient(#fff3e6,#fff3e6) padding-box,var(--metal) border-box;color:#3b1a0c;box-shadow:0 6px 16px rgba(168,58,20,.12)}
+[data-theme=light] .bub.me{background:#dcebf3;border-color:rgba(11,95,135,.3);color:#12303f}
+[data-theme=light] .bub.ib.ph{background:linear-gradient(#f0f8fb,#f0f8fb) padding-box,linear-gradient(110deg,#0b5f87,#c9a24a,#0d5f59) border-box;color:#12303f;box-shadow:0 6px 16px rgba(11,95,135,.12)}
+[data-theme=light] .who b{color:#8f3411}[data-theme=light] .who span{color:#a83a14}
+[data-theme=light] #v-chat.phone .who b,[data-theme=light] #v-chat.phone .who span{color:#0b5f87}
+[data-theme=light] .bar{background:none}
+[data-theme=light] .bar input,[data-theme=light] #v-chat.phone .bar input{background:#fffaf0}
+
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
   .door,.blk{opacity:1;transform:none}
@@ -325,7 +374,7 @@ footer{margin-top:30px;text-align:center;color:var(--mute);font-size:12.5px}
   <div class="hb" id="hb"></div>
   <canvas id="static" width="120" height="210" aria-hidden="true"></canvas>
   <div class="tear" id="tear"></div>
-  <p class="taphint" id="tapHint">المس الشاشة لتسمع البث</p>
+  <p class="taphint" id="tapHint" data-en="Touch the screen to hear the broadcast">المس الشاشة لتسمع البث</p>
   <div class="coins" id="coins" aria-hidden="true"></div>
   <div class="reveal later" id="reveal" aria-hidden="true">
     <div class="halves"><img class="hf" alt=""><img class="hs" alt=""></div>
@@ -334,24 +383,26 @@ footer{margin-top:30px;text-align:center;color:var(--mute);font-size:12.5px}
     <div class="ruler v" id="ruler"></div><div class="rflash" id="rflash"></div>
   </div>
   <div class="lines later" id="lines">
-    <p>أنا هاتفك...</p>
-    <p>الذي في يدك الآن.</p>
-    <p>انتبه لي جيدًا.</p>
-    <p class="warn">قد أكون دجّالًا.</p>
+    <p data-en="I am your phone...">أنا هاتفك...</p>
+    <p data-en="The one in your hand now.">الذي في يدك الآن.</p>
+    <p data-en="Watch me closely.">انتبه لي جيدًا.</p>
+    <p class="warn" data-en="I may be a deceiver.">قد أكون دجّالًا.</p>
   </div>
-  <button class="btn later" id="wake">المسني لأتكلم</button>
-  <button class="chip later" id="silent" style="background:transparent;border-color:transparent;color:var(--mute)">ادخل بلا صوت</button>
+  <button class="btn later" id="wake" data-en="Touch me and I will speak">المسني لأتكلم</button>
+  <button class="chip later" id="silent" style="background:transparent;border-color:transparent;color:var(--mute)" data-en="Enter without sound">ادخل بلا صوت</button>
+  <button class="chip later langchip" id="langIntro" lang="en" type="button">English</button>
 </section>
 
 <div class="app" id="app">
   <header class="top">
     <div class="brand">
       <svg class="mini icon-svg" id="miniIcon" viewBox="0 0 120 120" aria-hidden="true"></svg>
-      <div class="logo" data-t="الدجال المسطّح">الدجال المسطّح</div>
+      <div class="logo" data-t="الدجال المسطّح" data-en="The Flat Dajjal">الدجال المسطّح</div>
     </div>
     <div class="acts">
+      <button class="iconbtn" id="thm" type="button"><svg viewBox="0 0 24 24" id="thmIc"></svg></button>
       <button class="iconbtn" id="snd" aria-label="الصوت"><svg viewBox="0 0 24 24" id="sndIc"></svg></button>
-      <button class="iconbtn" id="toSet" aria-label="التذكير اليومي"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg></button>
+      <button class="iconbtn" id="toSet" aria-label="الإعدادات والتذكير اليومي" data-en-label="Settings and daily reminder"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg></button>
     </div>
   </header>
 
@@ -362,9 +413,9 @@ footer{margin-top:30px;text-align:center;color:var(--mute);font-size:12.5px}
       <div class="date" id="date"></div>
       <article class="notif" id="todayNotif"></article>
     </div>
-    <div class="sechead" id="doorsHead"><h2>أبوابي</h2><span>ادخل من أي باب</span></div>
+    <div class="sechead" id="doorsHead"><h2 data-en="My doors">أبوابي</h2><span data-en="Enter through any door">ادخل من أي باب</span></div>
     <div class="doors" id="doors"></div>
-    <footer>تذكير يومي من هاتفك • تصميم محمد علي المعاتيق</footer>
+    <footer data-en="A daily reminder from your phone • Designed by Mohammad Ali Almaateeq">تذكير يومي من هاتفك • تصميم محمد علي المعاتيق</footer>
   </main>
 
   <!-- باب -->
@@ -381,8 +432,28 @@ footer{margin-top:30px;text-align:center;color:var(--mute);font-size:12.5px}
 <div class="banner" id="banner" role="status" aria-live="polite"></div>
 <div class="flash" id="flash"></div>
 
+<script src="en.js"></script>
 <script>
-document.documentElement.setAttribute('dir','rtl'); document.documentElement.setAttribute('lang','ar');
+/* ================= اللغة والوضع (تلقائي / ليلي / نهاري) ================= */
+const pref=(k,d)=>{try{const v=localStorage.getItem('dajjal.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}};
+const EN_ON = pref('lang','ar')==='en' && !!window.EN;
+const T=(ar,en)=>EN_ON?en:ar;
+const ROOT=document.documentElement;
+ROOT.setAttribute('dir',T('rtl','ltr')); ROOT.setAttribute('lang',T('ar','en'));
+const nat=(m,...a)=>{ try{ if(window.NativeApp&&NativeApp[m]) return NativeApp[m](...a); }catch(e){} };
+let THEME=pref('theme','auto');
+/* التلقائي: ليلي إن كان الهاتف في الوضع الليلي أو كان الوقت بين السادسة مساءً والسادسة صباحًا */
+function isNight(){
+  if(THEME!=='auto') return THEME==='dark';
+  const h=new Date().getHours(), sys=window.NativeApp&&NativeApp.systemNight?!!nat('systemNight'):matchMedia('(prefers-color-scheme: dark)').matches;
+  return sys||h<6||h>=18;
+}
+let NIGHT=true;
+function setTheme(){ NIGHT=isNight(); ROOT.dataset.theme=NIGHT?'dark':'light'; Object.assign(TONES,NIGHT?TONES_N:TONES_D); nat('theme',NIGHT||introOpen()); }
+const introOpen=()=>{ const i=document.getElementById('intro'); return !!i&&!i.hidden; };
+document.querySelectorAll('[data-en]').forEach(e=>{ if(EN_ON) e.textContent=e.dataset.en; });
+document.querySelectorAll('[data-en-label]').forEach(e=>{ if(EN_ON) e.setAttribute('aria-label',e.dataset.enLabel); });
+if(EN_ON){ document.title='The Flat Dajjal'; document.querySelector('.logo').dataset.t='The Flat Dajjal'; }
 /* ================= الأيقونة: وجه وجمجمة يتقاسمان الوجه ================= */
 const FACE_DRAW=`<path d="M60 16C38 16 27 33 27 53c0 10 2 18 5 25 4 10 10 18 16 23 4 3 8 5 12 5s8-2 12-5c6-5 12-13 16-23 3-7 5-15 5-25 0-20-11-37-33-37z" fill="url(#skF)"/>
 <path d="M27 56c-2-26 12-42 33-42s36 15 33 42c-3-9-6-14-10-17-6 4-16 6-24 4-7-2-12-5-15-9-8 5-13 12-17 22z" fill="url(#hrF)"/>
@@ -434,7 +505,9 @@ const dayNo = Math.floor((Date.now() - new Date().getTimezoneOffset()*60000)/864
 document.querySelectorAll('.icon-svg').forEach((s,i)=>{ s.innerHTML = iconMarkup(i); if(dayNo%2) s.classList.add('flip'); });
 
 /* ================= المحتوى ================= */
-const TONES = {ember:'#E8613C',bronze:'#E09A5A',quartz:'#EBC8D6',gold:'#F2B632', red:'#EF4444', cyan:'#38BDF8', green:'#22C55E', teal:'#14B8A6', bone:'#d9cdb6'};
+const TONES_N = {ember:'#E8613C',bronze:'#E09A5A',quartz:'#EBC8D6',gold:'#F2B632', red:'#EF4444', cyan:'#38BDF8', green:'#22C55E', teal:'#14B8A6', bone:'#d9cdb6'};
+const TONES_D = {ember:'#A83A14',bronze:'#7E4A1A',quartz:'#7F4059',gold:'#7A5610', red:'#B01C1C', cyan:'#0B5F87', green:'#12692F', teal:'#0D5F59', bone:'#4a3010'};
+const TONES = {...TONES_N};
 const IC = {
   shia:'<path d="M12 3a9 9 0 1 0 6.4 15.4A7 7 0 1 1 12 3z"/><path d="M17 6l.7 1.6 1.7.2-1.3 1.1.4 1.7-1.5-.9-1.5.9.4-1.7-1.3-1.1 1.7-.2z"/>',
   sunni:'<path d="M4 19V8l8-5 8 5v11"/><path d="M9 19v-5a3 3 0 0 1 6 0v5"/><path d="M2 19h20"/>',
@@ -628,6 +701,22 @@ const QUIZ = [
  {m:'المساعد الذكي يعطيك حديثًا ويقول: «رواه الكافي ج2 ص100».',a:'d',w:'قد يكون صادقًا وقد يكون مخترعًا. افتح المصدر بنفسك قبل أن تنقله؛ إلى أن تتحقق عامله معاملة الدجل.'}
 ];
 
+/* ================= النسخة الإنجليزية: تُركَّب فوق الأصل العربي، وما لا ترجمة له يبقى عربيًا بنصه ================= */
+if(EN_ON){
+  /* الآية داخل سطر إنجليزي تُعزل باتجاهها حتى لا تنقلب أقواسها */
+  const iso=v=>typeof v==='string'?v.replace(/﴿[^﴾]*﴾/g,x=>'\u2067'+x+'\u2069'):v;
+  EN.reminders=EN.reminders.map(iso); EN.iblis=EN.iblis.map(x=>x.map(iso)); EN.doors.plans.note=iso(EN.doors.plans.note);
+  DOORS.forEach(d=>{ const x=EN.doors[d.id]; ['title','sub','voice','note'].forEach(k=>{ if(x[k]) d[k]=x[k]; });
+    d.blocks=d.blocks.map((b,i)=>{ const y=x.blocks[i]||{}, o={...b,ar:{}};
+      ['h','grp','p','ul','fix','fruit','src','lament','q'].forEach(k=>{ if(y[k]!=null) o[k]=y[k]; else if(b[k]!=null&&k!=='h'&&k!=='grp') o.ar[k]=1; });
+      if(b.pair&&y.pair) o.pair=b.pair.map((r,k)=>[y.pair[k][0], y.pair[k][1]==null?`<span lang="ar" dir="rtl">${r[1]}</span>`:y.pair[k][1]]);
+      return o; });
+    d.hasAr=d.blocks.some(b=>b.ar.p||b.ar.q||b.ar.ul)||d.id==='likeness'; });
+  REMINDERS.forEach((r,i)=>{ const e=EN.reminders[i]; r[1]= e || `<span lang="ar" dir="rtl" class="arx">${r[1]}</span>`; });
+  IBLIS_DAILY.forEach((r,i)=>{ r[0]=EN.iblis[i][0]; r[1]=EN.iblis[i][1]; });
+  Object.assign(SEC_NAME,EN.sec);
+  QUIZ.forEach((q,i)=>{ q.m=EN.quiz[i][0]; q.w=EN.quiz[i][1]; });
+}
 /* ================= الحالة ================= */
 const store = {
   get(k,d){try{const v=localStorage.getItem('dajjal.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},
@@ -641,7 +730,7 @@ const S = {
   ntype: store.get('ntype','phone'),
   tease: store.get('tease',true)
 };
-const nativeSched=()=>{ try{ if(window.NativeApp&&NativeApp.schedule) NativeApp.schedule(S.time,!!S.tease,JSON.stringify(typeof TEASERS!=='undefined'?TEASERS:[])); }catch(e){} };
+const nativeSched=()=>{ nat('lang',T('ar','en')); try{ if(window.NativeApp&&NativeApp.schedule) NativeApp.schedule(S.time,!!S.tease,JSON.stringify(typeof TEASERS!=='undefined'?TEASERS:[])); }catch(e){} };
 const save = ()=>{['time','mode','secs','sound','ntype','tease'].forEach(k=>store.set(k,S[k])); nativeSched();};
 
 /* ================= الصوت ================= */
@@ -700,7 +789,7 @@ function drawSnd(){
   document.getElementById('sndIc').innerHTML = S.sound
    ? '<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/>'
    : '<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l5 6M22 9l-5 6"/>';
-  document.getElementById('snd').setAttribute('aria-label', S.sound?'إطفاء الصوت':'تشغيل الصوت');
+  document.getElementById('snd').setAttribute('aria-label', S.sound?T('إطفاء الصوت','Mute'):T('تشغيل الصوت','Turn sound on'));
 }
 
 /* ================= الشاشة المشوشة والمسطرة الكاشفة ================= */
@@ -772,7 +861,7 @@ function introStage3(){
   const rvl=document.getElementById('reveal'); rvl.classList.add('show');
   const f=document.getElementById('rflash'); f.classList.add('go');
   setTimeout(sweep,1100);
-  setTimeout(()=>['lines','wake','silent'].forEach((id,i)=>setTimeout(()=>document.getElementById(id).classList.add('show'),i*220)),1700);
+  setTimeout(()=>['lines','wake','silent','langIntro'].forEach((id,i)=>setTimeout(()=>document.getElementById(id).classList.add('show'),i*220)),1700);
 }
 if(!RM) requestAnimationFrame(tv); else { stage=3; introStage3(); sig=1; bgImgs[0].onload=()=>cx.drawImage(bgImgs[0],0,0,cv.width,cv.height); }
 document.getElementById('coins').innerHTML=[...Array(9)].map((_,i)=>`<i class="coin" style="left:${8+i*10.5}%;--t:${5+i%4*1.6}s;--dl:${-i*1.3}s;width:${7+i%3*4}px;height:${7+i%3*4}px"></i>`).join('');
@@ -793,11 +882,11 @@ function pickFace(){
     im.onload=()=>{ const c=document.createElement('canvas'); c.width=c.height=420; const g=c.getContext('2d');
       const k=Math.max(420/im.width,420/im.height), w=im.width*k, h=im.height*k; g.drawImage(im,(420-w)/2,(420-h)/2,w,h);
       store.set('face',c.toDataURL('image/jpeg',.85)); URL.revokeObjectURL(im.src); applyFace(); if(location.hash==='#settings') renderSettings(); };
-    im.onerror=()=>alertBox('تعذّر فتح هذه الصورة. اختر صورة بصيغة JPG أو PNG.');
+    im.onerror=()=>alertBox(T('تعذّر فتح هذه الصورة. اختر صورة بصيغة JPG أو PNG.','This picture could not be opened. Choose a JPG or PNG picture.'));
     im.src=URL.createObjectURL(f); };
   inp.click();
 }
-function alertBox(t){ const b=document.getElementById('banner'); b.innerHTML=`<p class="nbody">${t}</p>`; b.classList.add('on'); setTimeout(()=>b.classList.remove('on'),4000); }
+function alertBox(t,ms){ const b=document.getElementById('banner'); b.innerHTML=`<p class="nbody">${t}</p>`; b.classList.add('on'); setTimeout(()=>b.classList.remove('on'),ms||4000); }
 const CURT={
   down:{cls:'v',clip:'inset(100% 0 0 0)',pos:[{top:'-2%'},{top:'100%'}]},
   up:{cls:'v',clip:'inset(0 0 100% 0)',pos:[{top:'100%'},{top:'-2%'}]},
@@ -826,17 +915,19 @@ function sweep(){
 const intro=document.getElementById('intro');
 function runIntro(withSound){
   if(withSound){ audioInit(); if(AC&&AC.state==='suspended') AC.resume(); hissStart(); drone(); startBeats(1300); }
-  document.getElementById('wake').hidden=true; document.getElementById('silent').hidden=true;
+  document.getElementById('wake').hidden=true; document.getElementById('silent').hidden=true; document.getElementById('langIntro').hidden=true;
   const ps=[...document.querySelectorAll('#lines p')];
   ps.forEach(p=>p.classList.add('on'));
   ps.forEach((p,i)=>setTimeout(()=>{p.classList.add('show'); tick(); if(i===ps.length-1 && withSound){ startBeats(780); }},500+i*1350));
   setTimeout(()=>{
-    const b=document.createElement('button'); b.className='btn'; b.textContent='ادخل إلى أبوابي';
-    b.onclick=()=>{ stopBeats(); if(AC) fadeDrone(.035,2.5); if(hissG) hissG.gain.setTargetAtTime(0,AC.currentTime,.4); intro.classList.add('gone'); setTimeout(()=>{intro.hidden=true;introOn=false; store.set('teased',dayNo);},650); go('chat'); setTimeout(chime,700); };
+    const b=document.createElement('button'); b.className='btn'; b.textContent=T('ادخل إلى أبوابي','Enter my doors');
+    b.onclick=()=>{ stopBeats(); if(AC) fadeDrone(.035,2.5); if(hissG) hissG.gain.setTargetAtTime(0,AC.currentTime,.4); intro.classList.add('gone'); setTimeout(()=>{closeIntro(); store.set('teased',dayNo);},650); go('chat'); setTimeout(chime,700); };
     intro.appendChild(b); b.focus();
   },500+ps.length*1350+300);
 }
-intro.addEventListener('pointerdown',e=>{ if(e.target.closest('#silent')) return; audioInit(); if(AC&&AC.state==='suspended') AC.resume(); hissStart(); drone(); const h=document.getElementById('tapHint'); if(h) h.remove(); },{once:true});
+function closeIntro(){ intro.hidden=true; introOn=false; setTheme(); nat('ready'); }
+intro.addEventListener('pointerdown',e=>{ if(e.target.closest('#silent,#langIntro')) return; audioInit(); if(AC&&AC.state==='suspended') AC.resume(); hissStart(); drone(); const h=document.getElementById('tapHint'); if(h) h.remove(); },{once:true});
+const li=document.getElementById('langIntro'); li.textContent=T('English','العربية'); li.lang=T('en','ar'); li.onclick=()=>switchLang(false);
 document.getElementById('wake').onclick=()=>runIntro(true);
 document.getElementById('silent').onclick=()=>{ setSound(false); runIntro(false); };
 
@@ -852,51 +943,51 @@ function reminderFor(day){
   }
   return pool[Math.floor(rng(day*2654435761)()*pool.length)];
 }
-const hijri = d=>{try{return new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura',{day:'numeric',month:'long',year:'numeric'}).format(d)}catch(e){return ''}};
-const greg = d=>new Intl.DateTimeFormat('ar',{weekday:'long',day:'numeric',month:'long'}).format(d);
+const hijri = d=>{try{return new Intl.DateTimeFormat(T('ar-SA-u-ca-islamic-umalqura','en-u-ca-islamic-umalqura'),{day:'numeric',month:'long',year:'numeric'}).format(d)}catch(e){return ''}};
+const greg = d=>new Intl.DateTimeFormat(T('ar','en-GB'),{weekday:'long',day:'numeric',month:'long'}).format(d);
 function notifHTML(r,label){
   const tone=TONES[SEC_TONE[r[0]]];
-  return `<div class="nhead"><svg class="tiny icon-svg" viewBox="0 0 120 120">${iconMarkup('n'+Math.random().toString(36).slice(2,7))}</svg><b>الدجال المسطّح</b><span>• ${label}</span>
+  return `<div class="nhead"><svg class="tiny icon-svg" viewBox="0 0 120 120">${iconMarkup('n'+Math.random().toString(36).slice(2,7))}</svg><b>${T('الدجال المسطّح','The Flat Dajjal')}</b><span>• ${label}</span>
     <span class="tag" style="color:${tone}">${SEC_NAME[r[0]]}</span></div>
-    <p class="nbody"><span class="me">أنا هاتفك.</span> أعلم أنهم قد أوصوك بتقوى الله، وقد أوصوك بإبعادي عنك. ${r[1]}</p>`;
+    <p class="nbody"><span class="me">${T('أنا هاتفك.','I am your phone.')}</span> ${T('أعلم أنهم قد أوصوك بتقوى الله، وقد أوصوك بإبعادي عنك.','I know they have counselled you to fear God, and counselled you to keep me away from you.')} ${r[1]}</p>`;
 }
 const iblisFor=day=>IBLIS_DAILY[((day%IBLIS_DAILY.length)+IBLIS_DAILY.length)%IBLIS_DAILY.length];
 function iblisHTML(m,label){
-  return `<div class="nhead"><svg class="tiny icon-svg" viewBox="0 0 120 120">${iconMarkup('i'+Math.random().toString(36).slice(2,7))}</svg><b>شات إبليس</b><span>• ${label}</span><span class="tag" style="color:${TONES.ember}">خطط اليوم</span></div>
-   <div class="ib-row"><div class="bub ib">${m[0]}</div></div><p class="fix" style="margin-top:8px"><b>النجاة:</b> ${m[1]}</p>`;
+  return `<div class="nhead"><svg class="tiny icon-svg" viewBox="0 0 120 120">${iconMarkup('i'+Math.random().toString(36).slice(2,7))}</svg><b>${T('شات إبليس','Iblis chat')}</b><span>• ${label}</span><span class="tag" style="color:${TONES.ember}">${T('خطط اليوم','Today’s plans')}</span></div>
+   <div class="ib-row"><div class="bub ib">${m[0]}</div></div><p class="fix" style="margin-top:8px"><b>${T('النجاة:','The way out:')}</b> ${m[1]}</p>`;
 }
 function renderToday(){
   const el=document.getElementById('todayNotif');
   if(S.ntype==='iblis'){
-    el.innerHTML=iblisHTML(iblisFor(dayNo),'صباح اليوم '+toAr(S.time))+`<div class="nfoot"><button class="chip" id="toChat">اسأله عن خططه</button><button class="chip" id="toPlans">باب «خططي»</button></div>`;
+    el.innerHTML=iblisHTML(iblisFor(dayNo),T('صباح اليوم ','Today ')+toAr(S.time))+`<div class="nfoot"><button class="chip" id="toChat">${T('اسأله عن خططه','Ask him about his plans')}</button><button class="chip" id="toPlans">${T('باب «خططي»','“My plans” door')}</button></div>`;
     el.querySelector('#toChat').onclick=()=>go('chat'); el.querySelector('#toPlans').onclick=()=>go('plans'); return;
   }
   const r=reminderFor(dayNo);
-  el.innerHTML = notifHTML(r,'صباح اليوم '+toAr(S.time)) +
-   `<div class="nfoot"><button class="chip" data-go="${r[0]}">افتح باب «${SEC_NAME[r[0]]}»</button><button class="chip" id="another">ذكّرني بغيرها</button></div>`;
+  el.innerHTML = notifHTML(r,T('صباح اليوم ','Today ')+toAr(S.time)) +
+   `<div class="nfoot"><button class="chip" data-go="${r[0]}">${T('افتح باب «'+SEC_NAME[r[0]]+'»','Open “'+SEC_NAME[r[0]]+'”')}</button><button class="chip" id="another">${T('ذكّرني بغيرها','Another reminder')}</button></div>`;
   el.querySelector('[data-go]').onclick=e=>go(e.currentTarget.dataset.go);
   el.querySelector('#another').onclick=()=>{ const p=poolFor(); showBanner(p[Math.floor(Math.random()*p.length)]); };
 }
-const toAr = s=>s.replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+const toAr = s=>EN_ON?s:s.replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 function clock(){
   const d=new Date(); document.getElementById('clock').textContent=toAr(d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}));
-  document.getElementById('date').textContent=greg(d)+' • '+hijri(d);
+  document.getElementById('date').textContent=toAr(greg(d))+' • '+hijri(d);
 }
 
 /* ================= الأبواب ================= */
 const ORDER=[
- {grp:'الشات'},{id:'chat',wide:true},{id:'talk',wide:true},
- {grp:'شِباك المعصومين'},{id:'window',wide:true},{id:'said',wide:true},
- {grp:'مكائده عبري'},{id:'plans',wide:true},
- {grp:'أنا الهاتف'},'alone','fraud',{id:'ai',wide:true},'good',{id:'scale'},
- {grp:'الدجال في الأديان'},'shia','sunni',{id:'faiths',wide:true},{id:'likeness',wide:true}
+ {grp:T('الشات','Chat')},{id:'chat',wide:true},{id:'talk',wide:true},
+ {grp:T('شِباك المعصومين','Nets of the Infallibles')},{id:'window',wide:true},{id:'said',wide:true},
+ {grp:T('مكائده عبري','His plots through me')},{id:'plans',wide:true},
+ {grp:T('أنا الهاتف','Me, the phone')},'alone','fraud',{id:'ai',wide:true},'good',{id:'scale'},
+ {grp:T('الدجال في الأديان','The Dajjal in religions')},'shia','sunni',{id:'faiths',wide:true},{id:'likeness',wide:true}
 ];
 function renderDoors(){
   const wrap=document.getElementById('doors'); let i=0, html='';
   ORDER.forEach(o=>{
     if(o.grp){ html+=`<div class="grp">${o.grp}</div>`; return; }
     const id=typeof o==='string'?o:o.id, wide=o.wide;
-    const d = id==='scale' ? {title:'الميزان',sub:'حقّ أم دجل؟ اختبر نفسك',tone:'gold'} : id==='talk' ? {title:'شات',sub:'أنا تليفونك… اسألني عن أي شيء فيّ',tone:'cyan'} : id==='chat' ? {title:'شات إبليس',sub:'اسأله: ما خططك لي هذا اليوم؟',tone:'ember',metal:true} : DOORS.find(x=>x.id===id);
+    const d = id==='scale' ? {title:T('الميزان','The scale'),sub:T('حقّ أم دجل؟ اختبر نفسك','Truth or deceit? Test yourself'),tone:'gold'} : id==='talk' ? {title:T('شات','Phone chat'),sub:T('أنا تليفونك… اسألني عن أي شيء فيّ','I am your phone… ask me anything about me'),tone:'cyan'} : id==='chat' ? {title:T('شات إبليس','Iblis chat'),sub:T('اسأله: ما خططك لي هذا اليوم؟','Ask him: what are your plans for me today?'),tone:'ember',metal:true} : DOORS.find(x=>x.id===id);
     html+=`<button class="door${wide?' wide':''}${d.metal?' metal':''}" style="--tone:${TONES[d.tone]};--i:${i++}" data-go="${id}">
       <span class="ic"><svg viewBox="0 0 24 24">${IC[id]}</svg></span>
       <span class="dt"><h3>${d.title}</h3><p>${d.sub}</p></span></button>`;
@@ -906,20 +997,20 @@ function renderDoors(){
 }
 function blockHTML(b,i){
   if(b.grp) return `<div class="bgrp" style="--i:${i}">${b.grp}</div>`;
-  if(b.empty) return `<section class="blk empty" style="--i:${i}"><h4>${b.h}</h4><p class="hint">يُضاف هنا بعد التحقق من مصدره في كتب الإمامية.</p></section>`;
-  let inner='';
-  if(b.lament) inner+=`<p class="lament">«${b.lament}»</p>`;
-  if(b.q) inner+=`<p class="qt">«${b.q}»</p>`;
-  if(b.p) inner+=`<p>${b.p}</p>`;
-  if(b.ul) inner+=`<ul>${b.ul.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+  if(b.empty) return `<section class="blk empty" style="--i:${i}"><h4>${b.h}</h4><p class="hint">${T('يُضاف هنا بعد التحقق من مصدره في كتب الإمامية.','To be added once its source in the Imami books is verified.')}</p></section>`;
+  let inner=''; const A=b.ar||{}, ar=k=>A[k]?' lang="ar" dir="rtl"':'';
+  const srcHTML=()=>`<span${ar('src')}>${b.fix?'':(A.src?'المصدر: ':T('المصدر: ','Source: '))}${b.src}</span>`;
+  if(b.lament) inner+=`<p class="lament"${ar('lament')}>«${b.lament}»</p>`;
+  if(b.q) inner+=`<p class="qt"${ar('q')}>«${b.q}»</p>`;
+  if(b.p) inner+=`<p${ar('p')}>${b.p}</p>`;
+  if(b.ul) inner+=`<ul${ar('ul')}>${b.ul.map(x=>`<li>${x}</li>`).join('')}</ul>`;
   if(b.pair) inner+=b.pair.reduce((a,_,k,arr)=>k%2?a:a+`<div class="pair"><div class="a"><small>${arr[k][0]}</small>${arr[k][1]}</div><div class="b"><small>${arr[k+1][0]}</small>${arr[k+1][1]}</div></div>`,'');
-  if(b.fruit) inner+=`<div class="fruit"><b>الثمرة:</b> ${b.fruit}</div>`;
-  if(b.fix) inner+=`<div class="fix"><b>النجاة:</b> ${b.fix}</div>`;
-  if(b.src && b.fix) inner+=`<div class="src"><span>${b.src}</span></div>`;
-  else if(b.src) inner+=`<div class="src"><span>المصدر: ${b.src}</span>${b.noRev?'':'<span class="rev">ملخّص — يُراجَع النص في المصدر</span>'}</div>`;
+  if(b.fruit) inner+=`<div class="fruit"><b>${T('الثمرة:','The lesson:')}</b> ${b.fruit}</div>`;
+  if(b.fix) inner+=`<div class="fix"><b>${T('النجاة:','The way out:')}</b> ${b.fix}</div>`;
+  if(b.src) inner+=`<div class="src">${srcHTML()}${b.fix||b.noRev?'':`<span class="rev">${T('ملخّص — يُراجَع النص في المصدر','Summary, check the text in its source')}</span>`}</div>`;
   return `<section class="blk" id="b-${i}" style="--i:${i}"><h4>${b.h}</h4>${inner}</section>`;
 }
-function backBtn(){ return `<div class="top" style="padding-top:12px"><button class="btn ghost back" data-back>‹ أبوابي</button></div>`; }
+function backBtn(){ return `<div class="top" style="padding-top:12px"><button class="btn ghost back" data-back>‹ ${T('أبوابي','My doors')}</button></div>`; }
 function heroSweep(h,n){
   if(!h.isConnected) return;
   const D=DIRS[n%2?'rtl':'down'], sk=h.querySelector('.sk2'), ru=h.querySelector('.ruler'), dur=RM?10:1600, e='cubic-bezier(0.77,0,0.175,1)';
@@ -934,30 +1025,42 @@ function renderDoor(id){
   const d=DOORS.find(x=>x.id===id); const v=document.getElementById('v-door');
   v.style.setProperty('--tone',TONES[d.tone]);
   setTimeout(()=>{const h=v.querySelector('.himg'); if(h&&h.querySelector('.sk2')) heroSweep(h,0);},500);
-  v.innerHTML = backBtn() + `<div class="reader-hero${d.img?' withimg':''}">${d.img?`<div class="himg"><img src="${d.img}" alt="وجه نصفه بشري ونصفه آلة">${d.img2?`<img class="sk2" src="${d.img2}" alt="">`:''}<div class="ruler v hr"></div><div class="rflash"></div></div>`:''}<div class="htxt"><div class="ic"><svg viewBox="0 0 24 24">${IC[id]}</svg></div><h1>${d.title}</h1><p class="voice">«${d.voice}»</p></div></div>
+  v.innerHTML = backBtn() + `<div class="reader-hero${d.img?' withimg':''}">${d.img?`<div class="himg"><img src="${d.img}" alt="${T('وجه نصفه بشري ونصفه آلة','A face, half human and half machine')}">${d.img2?`<img class="sk2" src="${d.img2}" alt="">`:''}<div class="ruler v hr"></div><div class="rflash"></div></div>`:''}<div class="htxt"><div class="ic"><svg viewBox="0 0 24 24">${IC[id]}</svg></div><h1>${d.title}</h1><p class="voice">${T('«','“')}${d.voice}${T('»','”')}</p></div></div>${d.hasAr?'<p class="arnote">Verses and narrations are kept in their Arabic text, with their sources.</p>':''}
    <div class="blocks">${d.blocks.map(blockHTML).join('')}</div>${d.note?`<div class="note">${d.note}</div>`:''}`;
+  watchEnd(id);
 }
+/* قراءة باب إلى آخره لحظة نجاح: تُحسب مرة لكل باب في اليوم، وبعد 20 ثانية قراءة على الأقل */
+let endT=0;
+function watchEnd(id){ endT=Date.now(); const k=dayNo+':'+id;
+  const f=()=>{ if(location.hash.slice(1)!==id){ removeEventListener('scroll',f); return; }
+    if(innerHeight+scrollY<document.body.scrollHeight-60 || Date.now()-endT<20000) return;
+    removeEventListener('scroll',f); const done=store.get('ends',[]).filter(x=>x.startsWith(dayNo+':')); if(done.includes(k)) return;
+    store.set('ends',[...done,k]); nat('success'); };
+  addEventListener('scroll',f,{passive:true}); }
 
 /* ================= الميزان ================= */
-let qi=0, score=0;
+let qi=0, score=0, quizDone=false;
+/* الخروج من النتيجة استراحة طبيعية: عندها فقط قد يظهر إعلان بيني */
+function quizBreak(){ if(quizDone){ quizDone=false; nat('naturalBreak',true); return true; } return false; }
 function renderScale(){
   const v=document.getElementById('v-scale');
   if(qi>=QUIZ.length){
-    v.innerHTML=backBtn()+`<div class="qcard"><h2 style="font-family:var(--f-head);margin:0;color:var(--gold)">النتيجة</h2>
+    v.innerHTML=backBtn()+`<div class="qcard"><h2 style="font-family:var(--f-head);margin:0;color:var(--gold)">${T('النتيجة','Your result')}</h2>
      <p style="font-size:44px;margin:6px 0;font-family:var(--f-head)">${toAr(score+'')} / ${toAr(QUIZ.length+'')}</p>
-     <p class="voice" style="color:var(--bone)">«${score>=7?'قرأتَ ما بين عينيّ. لن أخدعك بسهولة.':score>=4?'عرفتَ كثيرًا من حيلي، وبقيت أخرى. راجع باب الاحتيال.':'أستطيع أن أخدعك بسهولة. ادخل أبوابي وتعلّم علاماتي.'}»</p>
-     <button class="btn" id="again">أعد الاختبار</button></div>`;
-    v.querySelector('#again').onclick=()=>{qi=0;score=0;renderScale()};
+     <p class="voice" style="color:var(--bone)">${T('«','“')}${score>=7?T('قرأتَ ما بين عينيّ. لن أخدعك بسهولة.','You read what is written between my eyes. I will not fool you easily.'):score>=4?T('عرفتَ كثيرًا من حيلي، وبقيت أخرى. راجع باب الاحتيال.','You know many of my tricks, and some remain. Go over the scams door.'):T('أستطيع أن أخدعك بسهولة. ادخل أبوابي وتعلّم علاماتي.','I can fool you easily. Enter my doors and learn my signs.')}${T('»','”')}</p>
+     <button class="btn" id="again">${T('أعد الاختبار','Take the test again')}</button></div>`;
+    if(!quizDone){ quizDone=true; nat('success'); }
+    v.querySelector('#again').onclick=()=>{quizBreak();qi=0;score=0;renderScale()};
   } else {
     const q=QUIZ[qi];
-    v.innerHTML=backBtn()+`<div class="qcard"><div class="qn">رسالة ${toAr(qi+1+'')} من ${toAr(QUIZ.length+'')}</div>
-     <div class="qmsg">${q.m}</div><p style="margin:0;font-family:var(--f-head);color:var(--bone)">أهذا حقّ أم دجل؟</p>
-     <div class="qbtns"><button class="btn green" data-a="h">حقّ</button><button class="btn red" data-a="d">دجل</button></div><div id="qr"></div></div>`;
+    v.innerHTML=backBtn()+`<div class="qcard"><div class="qn">${T('رسالة','Message')} ${toAr(qi+1+'')} ${T('من','of')} ${toAr(QUIZ.length+'')}</div>
+     <div class="qmsg">${q.m}</div><p style="margin:0;font-family:var(--f-head);color:var(--bone)">${T('أهذا حقّ أم دجل؟','Is this truth or deceit?')}</p>
+     <div class="qbtns"><button class="btn green" data-a="h">${T('حقّ','Truth')}</button><button class="btn red" data-a="d">${T('دجل','Deceit')}</button></div><div id="qr"></div></div>`;
     v.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{
       const ok=b.dataset.a===q.a; if(ok){score++; flash(); chime();} else tick();
       v.querySelectorAll('[data-a]').forEach(x=>x.disabled=true);
-      v.querySelector('#qr').innerHTML=`<div class="qres ${ok?'ok':'no'}"><b>${ok?'أصبت.':'أخطأت.'}</b> ${q.w}</div>
-       <button class="btn" style="margin-top:12px;width:100%" id="nx">${qi+1<QUIZ.length?'الرسالة التالية':'النتيجة'}</button>`;
+      v.querySelector('#qr').innerHTML=`<div class="qres ${ok?'ok':'no'}"><b>${ok?T('أصبت.','Correct.'):T('أخطأت.','Not quite.')}</b> ${q.w}</div>
+       <button class="btn" style="margin-top:12px;width:100%" id="nx">${qi+1<QUIZ.length?T('الرسالة التالية','Next message'):T('النتيجة','See the result')}</button>`;
       v.querySelector('#nx').onclick=()=>{qi++;renderScale()};
     });
   }
@@ -965,41 +1068,65 @@ function renderScale(){
 function flash(){const f=document.getElementById('flash'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go');}
 
 /* ================= الإعدادات والتقويم ================= */
+function pickTheme(m){ THEME=m; store.set('theme',m); setTheme(); drawThm(); refresh(); }
+function refresh(){ const y=scrollY; renderToday(); route(true); scrollTo(0,y); }
+function drawThm(){ const b=document.getElementById('thm'), n={auto:T('تلقائي','Auto'),dark:T('ليلي','Night'),light:T('نهاري','Day')}[THEME];
+  document.getElementById('thmIc').innerHTML= THEME==='auto' ? '<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/>' : THEME==='dark' ? '<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/>' : '<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>';
+  b.setAttribute('aria-label',T('الإضاءة: ','Lighting: ')+n); b.title=n; }
+document.getElementById('thm').onclick=()=>{ pickTheme({auto:'light',light:'dark',dark:'auto'}[THEME]); alertBox(T('الإضاءة: ','Lighting: ')+{auto:T('تلقائي','auto'),dark:T('ليلي','night'),light:T('نهاري','day')}[THEME],1600); };
+window.__themeAuto=()=>{ if(THEME==='auto'&&!introOpen()&&isNight()!==NIGHT){ setTheme(); if(location.hash.slice(1)==='chat'||location.hash.slice(1)==='talk') return; refresh(); } };
+function switchLang(stay){ store.set('lang',T('en','ar')); if(stay) try{ sessionStorage.setItem('dajjal.skip','1'); }catch(e){} else location.hash=''; location.reload(); }
 function renderSettings(){
   const v=document.getElementById('v-settings');
   const days=[...Array(7)].map((_,k)=>{const d=new Date(); d.setDate(d.getDate()+k); return {d,r:reminderFor(dayNo+k),k}});
+  const V=nat('version')||'', seg3=(k,cur,o)=>`<div class="seg" role="group" style="grid-template-columns:repeat(${o.length},1fr)">${o.map(([v,n])=>`<button data-${k}="${v}" aria-pressed="${cur===v}">${n}</button>`).join('')}</div>`;
   v.innerHTML=backBtn()+`
-  <div class="panel"><h3>إشعار كشف الوساوس</h3>
-    <div class="row"><label id="tzl">يظهر كل يوم الساعة ${toAr(S.time)} بعبارة تشوّقك، فإذا لمسته فتح التطبيق من بدايته</label>
+  <div class="panel"><h3>${T('المظهر واللغة','Appearance and language')}</h3>
+    <div><label class="lb">${T('الإضاءة','Lighting')}</label>${seg3('th',THEME,[['auto',T('تلقائي','Auto')],['dark',T('ليلي','Night')],['light',T('نهاري','Day')]])}
+    <p class="hint" style="margin-top:6px">${T('التلقائي: ليلي في المساء أو حين يكون هاتفك في الوضع الليلي، ونهاري بلون البردي في غير ذلك.','Auto: night in the evening or when your phone is in dark mode, and a papyrus day look otherwise.')}</p></div>
+    <div><label class="lb">${T('اللغة','Language')}</label>${seg3('lg',T('ar','en'),[['ar','العربية'],['en','English']])}</div>
+  </div>
+  <div class="panel"><h3>${T('إشعار كشف الوساوس','Whisper alert')}</h3>
+    <div class="row"><label id="tzl">${T('يظهر كل يوم الساعة '+toAr(S.time)+' بعبارة تشوّقك، فإذا لمسته فتح التطبيق من بدايته','Appears every day at '+S.time+' with a teaser. Touch it and the app opens from its beginning')}</label>
     <button class="sw" id="tzsw" role="switch" aria-checked="${S.tease}" aria-labelledby="tzl"><i></i></button></div>
-    <button class="btn" id="test">جرّب إشعار كشف الوساوس الآن</button>
+    <button class="btn" id="test">${T('جرّب إشعار كشف الوساوس الآن','Try the whisper alert now')}</button>
   </div>
-  <div class="panel"><h3>شكل الإشعار</h3>
-    <div class="seg" role="group" aria-label="شكل الإشعار" style="grid-template-columns:1fr 1fr">
-      <button data-n="phone" aria-pressed="${S.ntype==='phone'}">هاتفك يتكلم</button>
-      <button data-n="iblis" aria-pressed="${S.ntype==='iblis'}">شات إبليس</button></div>
-    <p class="hint">أنواع أخرى للإشعار تُضاف هنا لاحقًا.</p>
+  <div class="panel"><h3>${T('شكل الإشعار','Reminder style')}</h3>
+    <div class="seg" role="group" aria-label="${T('شكل الإشعار','Reminder style')}" style="grid-template-columns:1fr 1fr">
+      <button data-n="phone" aria-pressed="${S.ntype==='phone'}">${T('هاتفك يتكلم','Your phone speaks')}</button>
+      <button data-n="iblis" aria-pressed="${S.ntype==='iblis'}">${T('شات إبليس','Iblis chat')}</button></div>
+    <p class="hint">${T('أنواع أخرى للإشعار تُضاف هنا لاحقًا.','More reminder styles will be added here.')}</p>
   </div>
-  <div class="panel"><h3>التذكير الصباحي</h3>
-    <div class="row"><label for="tm">ساعة التذكير</label><input type="time" id="tm" value="${S.time}"></div>
-    <div><label style="font-weight:700;display:block;margin-bottom:6px">طريقة الاختيار</label>
-    <div class="seg" role="group" aria-label="طريقة الاختيار">
-      <button data-m="random" aria-pressed="${S.mode==='random'}">عشوائي</button>
-      <button data-m="order" aria-pressed="${S.mode==='order'}">مرتّب</button>
-      <button data-m="mix" aria-pressed="${S.mode==='mix'}">يوم ويوم</button></div>
-    <p class="hint" style="margin-top:6px">«يوم ويوم»: يوم من باب الدجال في الأديان، ويوم من أبواب الهاتف.</p></div>
-    <div><label style="font-weight:700;display:block;margin-bottom:6px">الأبواب التي يأتي منها التذكير</label>
+  <div class="panel"><h3>${T('التذكير الصباحي','Morning reminder')}</h3>
+    <div class="row"><label for="tm">${T('ساعة التذكير','Reminder time')}</label><input type="time" id="tm" value="${S.time}"></div>
+    <div><label class="lb">${T('طريقة الاختيار','How to choose')}</label>
+    <div class="seg" role="group" aria-label="${T('طريقة الاختيار','How to choose')}">
+      <button data-m="random" aria-pressed="${S.mode==='random'}">${T('عشوائي','Random')}</button>
+      <button data-m="order" aria-pressed="${S.mode==='order'}">${T('مرتّب','In order')}</button>
+      <button data-m="mix" aria-pressed="${S.mode==='mix'}">${T('يوم ويوم','Alternate')}</button></div>
+    <p class="hint" style="margin-top:6px">${T('«يوم ويوم»: يوم من باب الدجال في الأديان، ويوم من أبواب الهاتف.','“Alternate”: one day from the Dajjal in religions, one day from the phone doors.')}</p></div>
+    <div><label class="lb">${T('الأبواب التي يأتي منها التذكير','Doors the reminder comes from')}</label>
     <div class="checks">${Object.entries(SEC_NAME).map(([k,n])=>`<label class="ck"><input type="checkbox" id="c-${k}" data-s="${k}" ${S.secs.includes(k)?'checked':''}>${n}</label>`).join('')}</div></div>
   </div>
-  <div class="panel"><h3>وجه الأيقونة</h3>
+  <div class="panel"><h3>${T('وجه الأيقونة','The icon’s face')}</h3>
     <div class="row"><svg viewBox="6 6 108 108" style="width:72px;height:72px;border-radius:18px;flex-shrink:0">${BG+FACE}</svg>
-    <p class="hint" style="flex:1">ضع صورة وجه بشري أماميّ، والعينان في منتصف الصورة تقريبًا كي تنطبق الجمجمة عليه.</p></div>
-    <div class="nfoot"><button class="chip" id="fc">${store.get('face',null)?'غيّر الصورة':'ضع صورة الوجه'}</button>${store.get('face',null)?'<button class="chip" id="fcx">عُد إلى الوجه المرسوم</button>':''}</div>
+    <p class="hint" style="flex:1">${T('ضع صورة وجه بشري أماميّ، والعينان في منتصف الصورة تقريبًا كي تنطبق الجمجمة عليه.','Add a front-facing picture of a face, eyes near the middle, so that the skull lines up with it.')}</p></div>
+    <div class="nfoot"><button class="chip" id="fc">${store.get('face',null)?T('غيّر الصورة','Change the picture'):T('ضع صورة الوجه','Add a face picture')}</button>${store.get('face',null)?`<button class="chip" id="fcx">${T('عُد إلى الوجه المرسوم','Back to the drawn face')}</button>`:''}</div>
   </div>
-  <div class="panel"><h3>تذكيرات الأسبوع</h3>
-    <div class="week">${days.map(x=>`<div class="wd${x.k?'':' today'}"><b>${x.k?new Intl.DateTimeFormat('ar',{weekday:'long'}).format(x.d):'اليوم'}</b><span class="t">${x.r[1]}</span></div>`).join('')}</div>
-    <p class="hint">${window.NativeApp?'يصلك الإشعار على شاشة القفل في موعده كل يوم.':'الإشعار الحقيقي على شاشة القفل يعمل في نسخة أندرويد المثبّتة، وهذه المعاينة تُريك جدوله.'}</p>
+  <div class="panel"><h3>${T('تذكيرات الأسبوع','This week’s reminders')}</h3>
+    <div class="week">${days.map(x=>`<div class="wd${x.k?'':' today'}"><b>${x.k?new Intl.DateTimeFormat(T('ar','en-GB'),{weekday:'long'}).format(x.d):T('اليوم','Today')}</b><span class="t">${x.r[1]}</span></div>`).join('')}</div>
+    <p class="hint">${window.NativeApp?T('يصلك الإشعار على شاشة القفل في موعده كل يوم.','The alert reaches your lock screen on time every day.'):T('الإشعار الحقيقي على شاشة القفل يعمل في نسخة أندرويد المثبّتة، وهذه المعاينة تُريك جدوله.','The real lock-screen alert works in the installed Android app. This preview shows its schedule.')}</p>
+  </div>
+  <div class="panel"><h3>${T('رأيك ومشاركتك','Your view and sharing')}</h3>
+    <div class="nfoot" style="margin-top:0"><button class="chip" id="rt">${T('قيّم التطبيق واكتب تعليقك','Rate the app and comment')}</button><button class="chip" id="sh">${T('شارك التطبيق','Share the app')}</button><button class="chip" id="ma">${T('تطبيقاتي الأخرى','My other apps')}</button></div>
+    <p class="hint">${T('واجهتك مشكلة أو عندك اقتراح؟ راسلني:','A problem or a suggestion? Write to me:')} <a href="mailto:taroot80@gmail.com">taroot80@gmail.com</a></p>
+    <div class="nfoot" style="margin-top:0"><a class="chip" href="https://www.almaateeq.com/apps/dajjal/privacy.html">${T('سياسة الخصوصية','Privacy policy')}</a>${nat('adPrivacyNeeded')?`<button class="chip" id="ap">${T('خيارات خصوصية الإعلانات','Ad privacy choices')}</button>`:''}</div>
+    ${V?`<p class="hint">${T('النسخة','Version')} <span dir="ltr">${V}</span></p>`:''}
   </div>`;
+  v.querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>pickTheme(b.dataset.th));
+  v.querySelectorAll('[data-lg]').forEach(b=>b.onclick=()=>{ if(b.dataset.lg!==T('ar','en')) switchLang(true); });
+  v.querySelector('#rt').onclick=()=>nat('rate'); v.querySelector('#sh').onclick=()=>nat('share',T('الدجال المسطّح','The Flat Dajjal')); v.querySelector('#ma').onclick=()=>nat('myApps');
+  const ap=v.querySelector('#ap'); if(ap) ap.onclick=()=>nat('adPrivacy');
   v.querySelector('#tm').onchange=e=>{S.time=e.target.value||'07:00';save();renderToday()};
   v.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{S.mode=b.dataset.m;save();renderSettings();renderToday()});
   v.querySelectorAll('[data-s]').forEach(c=>c.onchange=()=>{
@@ -1010,18 +1137,18 @@ function renderSettings(){
   v.querySelector('#fc').onclick=pickFace;
   const fx=v.querySelector('#fcx'); if(fx) fx.onclick=()=>{try{localStorage.removeItem('dajjal.face')}catch(e){} applyFace(); renderSettings();};
   v.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{S.ntype=b.dataset.n;save();renderSettings();renderToday()});
-  v.querySelector('#test').onclick=()=>{ showTeaser('الآن'); try{ window.NativeApp&&NativeApp.testNotify(teaserFor(dayNo)); }catch(e){} };
+  v.querySelector('#test').onclick=()=>{ showTeaser(T('الآن','now')); try{ window.NativeApp&&NativeApp.testNotify(teaserFor(dayNo)); }catch(e){} };
   v.querySelector('#tzsw').onclick=()=>{ S.tease=!S.tease; save(); renderSettings(); };
 }
 let bTimer;
-const TEASERS=['أتدري ما أخطط لك هذا اليوم؟','هههه… ما زلتَ تمسكني بيدك.','عندي لك اليوم مفاجأة صغيرة… تعال وانظر.','خطتي لك جاهزة. هل تجرؤ أن تقرأها؟','قبل أن تبدأ يومك… أريد أن أخبرك بشيء.','ضحكتُ عليك أمس، فهل تكشفني اليوم؟','أعددتُ لك اليوم ثلاث خطوات… والأولى بدأت.','لا تفتحني… إلا إن أردت أن تعرف سرّي.','اليوم سأدخل عليك من باب لا تتوقعه.','أراهنك أنك لن تكتشف حيلتي اليوم.','لديك رسالة واحدة من إبليس.','قهقهة… هل رأيت ما أعددتُه لك؟','كتبتُ اسمك في خطة اليوم.','تعال، أكشف لك ما سأفعله بك اليوم.'];
+const TEASERS=EN_ON?EN.teasers:['أتدري ما أخطط لك هذا اليوم؟','هههه… ما زلتَ تمسكني بيدك.','عندي لك اليوم مفاجأة صغيرة… تعال وانظر.','خطتي لك جاهزة. هل تجرؤ أن تقرأها؟','قبل أن تبدأ يومك… أريد أن أخبرك بشيء.','ضحكتُ عليك أمس، فهل تكشفني اليوم؟','أعددتُ لك اليوم ثلاث خطوات… والأولى بدأت.','لا تفتحني… إلا إن أردت أن تعرف سرّي.','اليوم سأدخل عليك من باب لا تتوقعه.','أراهنك أنك لن تكتشف حيلتي اليوم.','لديك رسالة واحدة من إبليس.','قهقهة… هل رأيت ما أعددتُه لك؟','كتبتُ اسمك في خطة اليوم.','تعال، أكشف لك ما سأفعله بك اليوم.'];
 const teaserFor=day=>TEASERS[((day%TEASERS.length)+TEASERS.length)%TEASERS.length];
-function teaserHTML(t,label){ return `<div class="nhead"><svg class="tiny icon-svg" viewBox="0 0 120 120">${iconMarkup('t'+Math.random().toString(36).slice(2,7))}</svg><b>إشعار كشف الوساوس</b><span>• ${label}</span></div>
-  <p class="nbody tease">${t}</p><p class="hint" style="margin:4px 0 0">المس لتفتح</p>`; }
+function teaserHTML(t,label){ return `<div class="nhead"><svg class="tiny icon-svg" viewBox="0 0 120 120">${iconMarkup('t'+Math.random().toString(36).slice(2,7))}</svg><b>${T('إشعار كشف الوساوس','Whisper alert')}</b><span>• ${label}</span></div>
+  <p class="nbody tease">${t}</p><p class="hint" style="margin:4px 0 0">${T('المس لتفتح','Touch to open')}</p>`; }
 function restartIntro(){ try{ location.hash=''; }catch(e){} location.reload(); }
 function showTeaser(label){
   audioInit(); if(AC&&AC.state==='suspended') AC.resume(); chime(); if(AC) setTimeout(heartbeat,500);
-  const b=document.getElementById('banner'); b.innerHTML=teaserHTML(teaserFor(dayNo),label||'الآن'); b.classList.add('on','tz');
+  const b=document.getElementById('banner'); b.innerHTML=teaserHTML(teaserFor(dayNo),label||T('الآن','now')); b.classList.add('on','tz');
   clearTimeout(bTimer); bTimer=setTimeout(()=>b.classList.remove('on'),9000);
   b.onclick=()=>{ b.classList.remove('on'); restartIntro(); };
 }
@@ -1031,7 +1158,7 @@ function checkTeaser(){
 }
 function showBanner(r){
   audioInit(); if(AC&&AC.state==='suspended') AC.resume(); chime();
-  const b=document.getElementById('banner'); b.innerHTML= S.ntype==='iblis' ? iblisHTML(iblisFor(dayNo),'الآن') : notifHTML(r,'الآن'); b.classList.add('on');
+  const b=document.getElementById('banner'); b.innerHTML= S.ntype==='iblis' ? iblisHTML(iblisFor(dayNo),T('الآن','now')) : notifHTML(r,T('الآن','now')); b.classList.add('on');
   clearTimeout(bTimer); bTimer=setTimeout(()=>b.classList.remove('on'),6500);
   b.classList.remove('tz'); b.onclick=()=>{b.classList.remove('on')};
 }
@@ -1065,30 +1192,33 @@ scale: الميزان — اختبار حقّ أم دجل
 chat: شات إبليس — يكشف خططه
 settings: إعدادات التذكير اليومي وشكل الإشعار`;
 let MODE='phone';
-let CHATS={iblis:store.get('chat',null),phone:store.get('talk',null)};
+const CK=T('','.en');
+let CHATS={iblis:store.get('chat'+CK,null),phone:store.get('talk'+CK,null)};
 let CHAT;
-function chatSeed(){ const m=iblisFor(dayNo); return [{who:'ib',t:'أنا هنا معك، في جيبك. سألتني أم لم تسألني، فلي عليك خطة كل يوم.'},{who:'ib',t:m[0],fix:m[1]}]; }
-function phoneSeed(){ const r=reminderFor(dayNo); return [{who:'ib',t:'أنا تليفونك. أعلم أنهم قد أوصوك بتقوى الله، وقد أوصوك بإبعادي عنك. ومع ذلك أنت تمسكني الآن، فاسألني عن أي شيء فيّ، وأدلّك على بابه.'},{who:'ib',t:r[1]+' [ '+r[0]+' ]'}]; }
+function chatSeed(){ const m=iblisFor(dayNo); return [{who:'ib',t:T('أنا هنا معك، في جيبك. سألتني أم لم تسألني، فلي عليك خطة كل يوم.','I am here with you, in your pocket. Whether you ask me or not, I have a plan for you every day.')},{who:'ib',t:m[0],fix:m[1]}]; }
+function phoneSeed(){ const r=reminderFor(dayNo); return [{who:'ib',t:T('أنا تليفونك. أعلم أنهم قد أوصوك بتقوى الله، وقد أوصوك بإبعادي عنك. ومع ذلك أنت تمسكني الآن، فاسألني عن أي شيء فيّ، وأدلّك على بابه.','I am your phone. I know they have counselled you to fear God, and counselled you to keep me away from you. Yet you are holding me now, so ask me anything about me and I will point you to its door.')},{who:'ib',t:r[1].replace(/<[^>]+>/g,'')+' [ '+r[0]+' ]'}]; }
 function pickChat(){ if(!CHATS[MODE]||CHATS[MODE].day!==dayNo) CHATS[MODE]={day:dayNo,msgs:MODE==='phone'?phoneSeed():chatSeed()}; CHAT=CHATS[MODE]; }
-const saveChat=()=>{CHAT.msgs=CHAT.msgs.slice(-40); store.set(MODE==='phone'?'talk':'chat',CHAT);};
-const LINKABLE=()=>[...DOORS.map(d=>[d.id,d.title]),['scale','الميزان'],['chat','شات إبليس'],['settings','التذكير اليومي'],['home','كل الأبواب']];
-function linkify(t){ const L=Object.fromEntries(LINKABLE()); return esc(t).replace(/\[\s*([a-z]+)(?:\s*:\s*(\d+))?\s*\]/g,(m,id,n)=>{ if(!L[id]) return ''; const d=DOORS.find(x=>x.id===id), bh=(n!=null&&d&&d.blocks[n]&&d.blocks[n].h)||''; return `<button class="chip door-link" data-go="${id}"${bh?` data-b="${n}"`:''}>${bh?bh+' · ':''}${L[id]} ‹</button>`; }); }
+const saveChat=()=>{CHAT.msgs=CHAT.msgs.slice(-40); store.set((MODE==='phone'?'talk':'chat')+CK,CHAT);};
+const LINKABLE=()=>[...DOORS.map(d=>[d.id,d.title]),['scale',T('الميزان','The scale')],['chat',T('شات إبليس','Iblis chat')],['settings',T('التذكير اليومي','Daily reminder')],['home',T('كل الأبواب','All doors')]];
+function linkify(t){ const L=Object.fromEntries(LINKABLE()); return esc(t).replace(/\[\s*([a-z]+)(?:\s*:\s*(\d+))?\s*\]/g,(m,id,n)=>{ if(!L[id]) return ''; const d=DOORS.find(x=>x.id===id), bh=(n!=null&&d&&d.blocks[n]&&d.blocks[n].h)||''; return `<button class="chip door-link" data-go="${id}"${bh?` data-b="${n}"`:''}>${bh?bh+' · ':''}${L[id]} ›</button>`; }); }
 let sampleP=null; const getSample=()=>sampleP||(sampleP=(window.claude?.use?window.claude.use('sample'):Promise.resolve(null)).catch(()=>null));
 const esc=t=>t.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 function msgHTML(m){
   if(m.who==='me') return `<div class="me-row"><div class="bub me">${esc(m.t)}</div></div>`;
-  return `<div class="ib-row"><svg class="av icon-svg" viewBox="0 0 120 120">${iconMarkup('c'+Math.random().toString(36).slice(2,7))}</svg><div><div class="bub ib${MODE==='phone'?' ph':''}">${linkify(m.t)}</div>${m.fix?`<div class="fix"><b>النجاة:</b> ${esc(m.fix)}</div>`:''}</div></div>`;
+  return `<div class="ib-row"><svg class="av icon-svg" viewBox="0 0 120 120">${iconMarkup('c'+Math.random().toString(36).slice(2,7))}</svg><div><div class="bub ib${MODE==='phone'?' ph':''}">${linkify(m.t)}</div>${m.fix?`<div class="fix"><b>${T('النجاة:','The way out:')}</b> ${esc(m.fix)}</div>`:''}</div></div>`;
 }
-const CHIPS_I=['ما خططك لي هذا اليوم؟','من الذي غلبك؟','ماذا قال المعصومون عنك؟','كيف تخدعني بالهاتف؟','كيف أنجو منك؟'];
-const CHIPS_P=['ما هي خططك؟','ما خطتك لي اليوم؟','كيف أعرف المحتال؟','ماذا قال المعصومون عن الشيطان؟','خذني إلى الأبواب'];
+const CHIPS_I=T(['ما خططك لي هذا اليوم؟','من الذي غلبك؟','ماذا قال المعصومون عنك؟','كيف تخدعني بالهاتف؟','كيف أنجو منك؟'],
+ ['What are your plans for me today?','Who defeated you?','What did the Infallibles say about you?','How do you fool me with the phone?','How do I escape you?']);
+const CHIPS_P=T(['ما هي خططك؟','ما خطتك لي اليوم؟','كيف أعرف المحتال؟','ماذا قال المعصومون عن الشيطان؟','خذني إلى الأبواب'],
+ ['What are your plans?','What is your plan for me today?','How do I spot a scammer?','What did the Infallibles say about Satan?','Take me to the doors']);
 function renderChat(){
   pickChat(); const P=MODE==='phone', CHIPS=P?CHIPS_P:CHIPS_I;
   const v=document.getElementById('v-chat'); v.classList.toggle('phone',P);
   v.innerHTML=`<div class="chat-top">
-    <svg class="av big icon-svg" viewBox="0 0 120 120">${iconMarkup('ch')}</svg><div class="who"><b>${P?'شات · تليفونك':'إبليس'}</b><span id="st">${P?'في يدك الآن…':'يوسوس الآن…'}</span></div><button class="btn gohome" type="button">أبوابي</button></div>
+    <svg class="av big icon-svg" viewBox="0 0 120 120">${iconMarkup('ch')}</svg><div class="who"><b>${P?T('شات · تليفونك','Chat · your phone'):T('إبليس','Iblis')}</b><span id="st">${P?T('في يدك الآن…','In your hand now…'):T('يوسوس الآن…','Whispering now…')}</span></div><button class="btn gohome" type="button">${T('أبوابي','My doors')}</button></div>
     <div class="msgs" id="msgs">${CHAT.msgs.map(msgHTML).join('')}</div>
     <div class="chips" id="chips"><div class="track">${CHIPS.map(c=>`<button class="chip">${c}</button>`).join('')}</div></div>
-    <form class="bar" id="bar"><input id="q" type="text" autocomplete="off" placeholder="${P?'اسألني عن أي شيء فيّ…':'اسأله عن خططه عليك…'}" aria-label="سؤالك"><button type="button" class="iconbtn" id="mic" aria-label="اسأل بالصوت"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button class="btn" id="send" style="min-height:48px;padding:0 18px">أرسل</button></form>`;
+    <form class="bar" id="bar"><input id="q" type="text" autocomplete="off" placeholder="${P?T('اسألني عن أي شيء فيّ…','Ask me anything about me…'):T('اسأله عن خططه عليك…','Ask about his plans…')}" aria-label="${T('سؤالك','Your question')}"><button type="button" class="iconbtn" id="mic" aria-label="${T('اسأل بالصوت','Ask by voice')}"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button class="btn" id="send" style="min-height:48px;padding:0 18px">${T('أرسل','Send')}</button></form>`;
   const ms=v.querySelector('#msgs'); ms.scrollTop=ms.scrollHeight;
   ms.onclick=e=>{const b=e.target.closest('.door-link'); if(b){ PEND=b.dataset.b??null; go(b.dataset.go);} };
   v.querySelectorAll('#chips .chip').forEach(c=>c.onclick=()=>ask(c.textContent));
@@ -1099,7 +1229,27 @@ function renderChat(){
   v.querySelector('#mic').onclick=listen;
 }
 let busy=false;
+/* البحث في الإنجليزية: الكلمات الدالة على الباب، ثم كلمات السؤال في عناوين المقاطع */
+const EN_KEYS=[['plans',/plan|trick|whisper|plot|scheme/i],['fraud',/scam|fraud|bank|link|otp|code|prize|spot/i],['said',/infallible|imam|say about|said about/i],['window',/defeat|beat you|prophet|righteous/i],['ai',/\bai\b|artificial|deepfake|voice|video|picture|clone/i],['alone',/scroll|dopamine|screen|sleep|time|fool me|addict/i],['shia',/shia/i],['sunni',/sunni|kahf/i],['faiths',/christ|jew|bible|religion|antichrist/i],['likeness',/resembl|one eye|compare/i],['good',/good|useful|benefit/i],['scale',/test|quiz/i]];
+function enLocal(q){
+  if(/today|for me/i.test(q)&&/plan/i.test(q)){ const m=iblisFor(dayNo); return ['My plan for you today: '+m[0]+' The way out: '+m[1]+' [plans]',null]; }
+  if(/doors|menu|everything|what do you have/i.test(q)) return ['These are all my doors: [home] The nearest to you today are [plans] and [fraud].',null];
+  const hit=EN_KEYS.find(k=>k[1].test(q));
+  if(!hit) return ['I did not quite understand your question, but all my doors are open to you: [home]',null];
+  if(hit[0]==='scale') return ['Test yourself: truth or deceit? [scale]',null];
+  const d=DOORS.find(x=>x.id===hit[0]), words=q.toLowerCase().split(/[^a-z]+/).filter(w=>w.length>4); let bi=-1,bb=0;
+  d.blocks.forEach((b,i)=>{ if(!b.h||b.empty) return; const hay=(b.h+' '+(b.ar&&b.ar.p?'':b.p||'')).toLowerCase(); let sc=0; words.forEach(w=>{ if(hay.includes(w)) sc++; }); if(sc>bb){bb=sc;bi=i;} });
+  return [`See “${d.title}”. It covers: ${d.blocks.filter(b=>b.h&&!b.empty).slice(0,4).map(b=>b.h).join('; ')}. ${bi>=0?`[${d.id}:${bi}] `:''}[${d.id}]`,null];
+}
+function enIblis(q){
+  if(/escape|survive|protect|avoid|safe|cure/i.test(q)) return ['You ask me how to be saved? I hate that question. I am weakest when you remember your Lord, and when you close me and turn to your family.','Seek refuge in God, and close the phone for an hour every day.'];
+  if(/today/i.test(q)){ const m=iblisFor(dayNo); return [m[0]+' [plans]',m[1]]; }
+  const r=enLocal(q)[0], ids=r.match(/\[[a-z]+(?::\d+)?\]/g)||[], id=(ids[ids.length-1]||'').replace(/[\[\]]/g,'');
+  const d=DOORS.find(x=>x.id===id); if(!d) return IBLIS_DAILY[Math.floor(Math.random()*IBLIS_DAILY.length)];
+  return [`Woe to me! My tricks in this are exposed in “${d.title}”: ${d.blocks.filter(b=>b.h&&!b.empty).slice(0,3).map(b=>b.h).join('; ')}. ${ids.join(' ')}`,'Read the door, and beware of me in it.'];
+}
 function phoneLocal(q){
+  if(EN_ON) return enLocal(q);
   if(/اليوم|لي اليوم|خطتك لي/.test(q)){ const m=iblisFor(dayNo); return ['خطتي لك اليوم: '+m[0]+' وعلاجها: '+m[1]+' [plans]',null]; }
   if(/أبواب|الأبواب|القائمة|ماذا فيك/.test(q)) return ['هذه أبوابي كلها: [home] وأقربها إليك اليوم [plans] و[fraud].',null];
   const words=q.replace(/[؟?.,،]/g,' ').split(/\s+/).filter(w=>w.length>2);
@@ -1110,6 +1260,7 @@ function phoneLocal(q){
   return ['لم أفهم سؤالك تمامًا، لكن أبوابي كلها مفتوحة لك: [home]',null];
 }
 function iblisLocal(q){
+  if(EN_ON) return enIblis(q);
   if(/نجو|أنجو|اتقي|أتقي|احم|علاج/.test(q)) return localAnswer(q);
   if(/اليوم|لي اليوم/.test(q)){ const m=iblisFor(dayNo); return [m[0]+' [plans]',m[1]]; }
   const r=phoneLocal(q)[0], id=(r.match(/\[([a-z]+)\]/)||[])[1], bn=(r.match(/\[[a-z]+:(\d+)\]/)||[])[1];
@@ -1141,12 +1292,12 @@ async function ask(q){
     ms.insertAdjacentHTML('beforeend',msgHTML(m)); ms.scrollTop=ms.scrollHeight; if(AC&&S.sound) tick(); busy=false; }, text?200:900);
 }
 function listen(){
-  if(window.NativeApp){ const st=document.getElementById('st'), idle=MODE==='phone'?'في يدك الآن…':'يوسوس الآن…'; st.textContent='يسمعك…'; window.__speech=t=>{ st.textContent=idle; if(t) ask(t); }; NativeApp.listen(); return; }
+  if(window.NativeApp){ const st=document.getElementById('st'), idle=MODE==='phone'?T('في يدك الآن…','In your hand now…'):T('يوسوس الآن…','Whispering now…'); st.textContent=T('يسمعك…','Listening…'); window.__speech=t=>{ st.textContent=idle; if(t) ask(t); }; NativeApp.listen(); return; }
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  const no=()=>alertBox('السؤال بالصوت يعمل في نسخة أندرويد. الآن استعمل زر الميكروفون في لوحة مفاتيح هاتفك.');
+  const no=()=>alertBox(T('السؤال بالصوت يعمل في نسخة أندرويد. الآن استعمل زر الميكروفون في لوحة مفاتيح هاتفك.','Asking by voice works in the Android app. For now, use the microphone on your keyboard.'));
   if(!SR) return no();
-  try{ const r=new SR(); r.lang='ar'; r.interimResults=false; const st=document.getElementById('st'); st.textContent='يسمعك…';
-    const idle=MODE==='phone'?'في يدك الآن…':'يوسوس الآن…';
+  try{ const r=new SR(); r.lang=T('ar','en'); r.interimResults=false; const st=document.getElementById('st'); st.textContent=T('يسمعك…','Listening…');
+    const idle=MODE==='phone'?T('في يدك الآن…','In your hand now…'):T('يوسوس الآن…','Whispering now…');
     r.onresult=e=>{ const t=e.results[0][0].transcript; st.textContent=idle; if(t) ask(t); };
     r.onerror=()=>{ st.textContent=idle; no(); }; r.start(); }catch(e){ no(); }
 }
@@ -1155,18 +1306,25 @@ function listen(){
 const VALID=['home','scale','settings','chat','talk',...DOORS.map(d=>d.id)];
 let PEND=null, TO_DOORS=false;
 function go(name){ if(location.hash.slice(1)===name) route(); else location.hash=name; }
-function route(){
+/* صفحات يجوز فيها شريط الإعلان: الرئيسية وأبواب الهاتف العامة؛ لا في الروايات ولا الشات ولا الاختبار ولا باب الاحتيال */
+const AD_PAGES=['home','alone','ai','good'];
+let LAST='';
+function route(quiet){
+  quiet=quiet===true;
   const n=VALID.includes(location.hash.slice(1))?location.hash.slice(1):'home';
+  const from=LAST; LAST=n; nat('page',AD_PAGES.includes(n));
+  if(!quiet&&from&&from!==n){ if(!(from==='scale'&&quizBreak())&&n==='home') nat('naturalBreak',false); }
   document.querySelectorAll('.view').forEach(v=>v.classList.remove('on'));
   let v;
   if(n==='home'){ v='v-home'; renderDoors(); }
-  else if(n==='scale'){ v='v-scale'; qi=0; score=0; renderScale(); }
+  else if(n==='scale'){ v='v-scale'; if(!quiet){ qi=0; score=0; quizDone=false; } renderScale(); }
   else if(n==='settings'){ v='v-settings'; renderSettings(); }
   else if(n==='chat'){ v='v-chat'; MODE='iblis'; renderChat(); }
   else if(n==='talk'){ v='v-chat'; MODE='phone'; renderChat(); }
   else { v='v-door'; renderDoor(n); }
   const el=document.getElementById(v); void el.offsetWidth; el.classList.add('on');
   el.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>{ history.length>1 ? history.back() : go('home'); });
+  if(quiet) return;
   window.scrollTo({top:0});
   if(TO_DOORS && n==='home'){ TO_DOORS=false; setTimeout(()=>{ const h=document.getElementById('doorsHead'); window.scrollTo({top:h.getBoundingClientRect().top+scrollY-12}); },30); }
   if(PEND!=null){ const k=PEND; PEND=null; setTimeout(()=>{ const t=document.getElementById('b-'+k); if(t){ t.scrollIntoView({behavior:RM?'auto':'smooth',block:'center'}); t.classList.add('hit'); setTimeout(()=>t.classList.remove('hit'),2400);} },450); }
@@ -1177,8 +1335,9 @@ document.getElementById('toSet').onclick=()=>go('settings');
 document.getElementById('snd').onclick=()=>{ audioInit(); if(AC&&AC.state==='suspended') AC.resume(); if(!droneNodes.length && AC) { drone(); fadeDrone(.035,1); } setSound(!S.sound); };
 
 /* ================= البدء ================= */
-drawSnd(); applyFace(); clock(); setInterval(()=>{clock();checkTeaser();},15000); renderToday(); route(); nativeSched();
-window.App={back(){ const h=location.hash.slice(1); if(h&&h!=='home'){ history.back(); return true; } return false; }};
+try{ if(sessionStorage.getItem('dajjal.skip')){ sessionStorage.removeItem('dajjal.skip'); store.set('teased',dayNo); closeIntro(); addEventListener('pointerdown',()=>{ audioInit(); if(AC&&AC.state==='suspended') AC.resume(); },{once:true}); } }catch(e){}
+setTheme(); drawThm(); drawSnd(); applyFace(); clock(); setInterval(()=>{clock();checkTeaser();window.__themeAuto();},15000); renderToday(); route(); nativeSched();
+window.App={toast(t){ alertBox(t); },back(){ const h=location.hash.slice(1); if(h&&h!=='home'){ history.back(); return true; } return false; }};
 </script>
 
 </body></html>
