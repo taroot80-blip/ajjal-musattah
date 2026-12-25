@@ -818,7 +818,9 @@ function sizeCv(){ cv.width=Math.round(innerWidth/2); cv.height=Math.round(inner
 sizeCv(); addEventListener('resize',sizeCv);
 function tv(now){
   if(!introOn) return;
-  const t=(now-t0)/1000, W=cv.width, H=cv.height;
+  requestAnimationFrame(tv); // يُطلب الإطار التالي أولًا، فلا يوقف الافتتاحيةَ خطأ في إطار واحد
+  if(!cv.width||!cv.height) sizeCv(); // قد تُفتح الصفحة قبل أن يأخذ العرض حجمه
+  const t=(now-t0)/1000, W=cv.width||1, H=cv.height||1, shown=cv.width>1&&cv.height>1;
   const el=now-ST;
   if(stage<3){
     which=2;
@@ -828,6 +830,7 @@ function tv(now){
     else { stage=3; bulge=0; which=0; sigT=now+1500; introStage3(); }
   } else if(now>sigT){ lock=!lock; sigT=now+(lock?2200+Math.random()*1800:1400+Math.random()*1600); if(lock){which=(which+1)%2; burst=.7;} }
   sig += ((lock?0.85:0)-sig)*0.05;
+  if(!shown) return;
   cx.fillStyle='#050302'; cx.fillRect(0,0,W,H);
   const im=bgImgs[which];
   if((im.complete!==false) && sig>0.02){
@@ -857,7 +860,7 @@ function tv(now){
   const by=(t*60)%(H+80)-40; const gr=cx.createLinearGradient(0,by-30,0,by+30); gr.addColorStop(0,'rgba(255,255,255,0)'); gr.addColorStop(.5,'rgba(255,240,210,.08)'); gr.addColorStop(1,'rgba(255,255,255,0)'); cx.fillStyle=gr; cx.fillRect(0,by-30,W,60);
   if(Math.random()<.05+burst*.4){const tr=document.getElementById('tear'); tr.style.top=(Math.random()*100)+'%'; tr.style.opacity=1; setTimeout(()=>tr.style.opacity=0,90);}
   if(hissG){ hissG.gain.setTargetAtTime(Math.min(.24,(1-sig)*.17+.025+burst*.09),AC.currentTime,.06); if(burst>.6&&Math.random()<.15) crackle(); }
-  burst*=.92; requestAnimationFrame(tv);
+  burst*=.92;
 }
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function introStage3(){

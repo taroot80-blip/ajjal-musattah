@@ -136,8 +136,8 @@ public class MainActivity extends Activity {
         if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != android.content.pm.PackageManager.PERMISSION_GRANTED)
             requestPermissions(new String[] { "android.permission.POST_NOTIFICATIONS" }, 21);
         Reminder.ensureChannel(this);
-        if (state != null) web.restoreState(state);
-        else web.loadUrl("https://" + HOST + "/index.html");
+        // إن أُعيد إنشاء الشاشة قبل أن تُحمَّل الصفحة فلا شيء يُستعاد، فتُفتح من جديد بدل شاشة فارغة
+        if (state == null || web.restoreState(state) == null) web.loadUrl("https://" + HOST + "/index.html");
     }
 
     /** لون ما حول الصفحة وأيقونات شريطي النظام بحسب الوضع: ليلي أو نهاري بيج. */
@@ -169,7 +169,7 @@ public class MainActivity extends Activity {
 
     private void js(final String code) {
         runOnUiThread(new Runnable() {
-            @Override public void run() { web.evaluateJavascript(code, null); }
+            @Override public void run() { if (!isDestroyed()) web.evaluateJavascript(code, null); }
         });
     }
 
@@ -212,6 +212,8 @@ public class MainActivity extends Activity {
         if (tts != null) tts.shutdown();
         ads.destroy();
         updates.release();
+        root.removeView(web);
+        web.destroy();
         super.onDestroy();
     }
 

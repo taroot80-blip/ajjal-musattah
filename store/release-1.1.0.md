@@ -5,14 +5,14 @@
 • جديد: واجهة إنجليزية كاملة، والآيات والروايات باقية بنصها العربي.
 • جديد: إضاءة تلقائية أو ليلية أو نهارية بلون البردي.
 • جديد: التحديث من داخل التطبيق، وتقييمه ومشاركته من الإعدادات.
-• إصلاح: ظهور خطوط التطبيق العربية كما صُممت.
+• إصلاح: توقّف الافتتاحية على شاشة سوداء في بعض الأجهزة، وظهور خطوط التطبيق العربية كما صُممت.
 • يعرض التطبيق الآن إعلانات بتصنيف مناسب للجميع، ولا إعلانات في الشات ولا أبواب الروايات.
 </ar>
 <en-US>
 • New: a full English interface. Verses and narrations stay in their Arabic text.
 • New: automatic, night or papyrus day look.
 • New: update from inside the app, and rate or share it from Settings.
-• Fixed: the app’s own fonts now show as designed.
+• Fixed: the opening could stop on a black screen on some devices, and the app’s own fonts now show as designed.
 • The app now shows ads rated for general audiences, with none in the chats or the doors of narrations.
 </en-US>
 

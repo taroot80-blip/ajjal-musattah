@@ -18,7 +18,7 @@ fwd(){ sleep 1; adb forward tcp:9222 "localabstract:webview_devtools_remote_$(ad
 adb logcat -c
 adb shell am start -W -n $ACT; sleep 11; fwd; adb logcat -d > shots/logcat-start.txt; shot 1-intro
 js "document.getElementById('silent').click()"; sleep 8
-js "document.querySelector('#intro > button:last-of-type').click()"; sleep 3; shot 2-chat
+js "document.querySelector('#intro > button:last-of-type').click()"; sleep 3; shot 2-chat; adb logcat -d | grep -q "Unable to\|Uncaught" && adb logcat -d | grep "Uncaught" | head -3
 js "go('home')"; sleep 14; shot 3-home-banner
 js "go('window')"; sleep 2; shot 4-narrations-no-ad
 js "pickTheme('light');go('ai')"; sleep 3; shot 5-day
